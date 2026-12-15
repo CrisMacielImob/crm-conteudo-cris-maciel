@@ -40,7 +40,7 @@ create table if not exists public.cards (
   --                      resolvidoEm/resolvidoPor
   -- [{ gate, por, at, texto, resolvidoEm, resolvidoPor }]
   ajustes jsonb not null default '[]',
-  -- Kit de publicacao, o que a Nicole monta antes de mandar para liberacao
+  -- Kit de publicacao, o que precisa estar pronto antes da liberacao
   pub_titulo text default '',
   pub_descricao text default '',
   pub_capa text default '',
@@ -65,6 +65,66 @@ alter table public.cards add column if not exists pub_capa text default '';
 alter table public.cards add column if not exists resultado jsonb;
 alter table public.cards add column if not exists anexos jsonb not null default '[]';
 
+-- ---------- PAINEL DE CONTROLE ----------
+-- Preenchidos pelo Mac Mini e pelo Claude, so lidos pela tela. Contrato em
+-- docs/ROTINAS.md.
+alter table public.cards add column if not exists fase text;              -- entrada | producao | aguardando | agendado | publicado
+alter table public.cards add column if not exists autor text;             -- mac-mini | claude | breno | nicole
+alter table public.cards add column if not exists creditos numeric;       -- creditos do Higgsfield gastos neste post
+alter table public.cards add column if not exists previa jsonb not null default '[]';  -- [{ tipo: folha|imagem|video, url, capa, nome }]
+alter table public.cards add column if not exists regras jsonb not null default '[]';  -- [{ regra, ok, nota }]
+alter table public.cards add column if not exists aviso_corretor jsonb;   -- { status: avisado|pendente, at }
+
+-- O que espera o OK do Breno e nao e post (post se decide no proprio card).
+create table if not exists public.decisoes (
+  id uuid primary key default gen_random_uuid(),
+  tipo text not null check (tipo in ('mensagem','relatorio','gasto')),
+  titulo text not null,
+  texto text not null default '',
+  dados jsonb not null default '{}',   -- mensagem: { para, canal } | relatorio: { url } | gasto: { creditos, teto, saldo }
+  card_id uuid references public.cards(id) on delete set null,
+  criado_por text not null default '',
+  criado_em timestamptz not null default now(),
+  prazo timestamptz,
+  status text not null default 'pendente' check (status in ('pendente','aprovado','ajuste','recusado')),
+  resposta text not null default '',
+  decidido_em timestamptz,
+  decidido_por text
+);
+
+-- ---------- CAP ----------
+-- Um item por post do corretor ou por avaliacao no Google. A conta do mes sai
+-- daqui. externo_id evita contar duas vezes o que a rotina de segunda ja viu.
+create table if not exists public.cap_itens (
+  id uuid primary key default gen_random_uuid(),
+  tipo text not null check (tipo in ('post','avaliacao')),
+  data date not null,
+  corretores text[] not null default '{}',   -- o @ do Instagram, sem arroba
+  cliente text not null default '',          -- quem escreveu a avaliacao
+  texto text not null default '',
+  url text not null default '',
+  status text not null default 'pendente' check (status in ('conta','pendente','nao_conta')),
+  motivo text not null default '',           -- por que ficou pendente
+  externo_id text unique,
+  criado_por text not null default '',
+  criado_em timestamptz not null default now()
+);
+
+-- ---------- REGISTRO ----------
+-- Uma linha por acao das rotinas. So entra, nunca muda nem sai.
+create table if not exists public.registro (
+  id uuid primary key default gen_random_uuid(),
+  quando timestamptz not null default now(),
+  autor text not null default '',            -- mac-mini | claude | breno
+  rotina text not null default '',           -- nome da tarefa automatica, se veio de uma
+  acao text not null,
+  ok boolean not null default true,
+  card_id uuid,
+  creditos numeric,                          -- gastos nesta acao
+  saldo numeric,                             -- saldo do Higgsfield depois dela
+  dados jsonb not null default '{}'
+);
+
 -- ---------- IDEIAS ----------
 create table if not exists public.ideas (
   id uuid primary key default gen_random_uuid(),
@@ -77,7 +137,7 @@ create table if not exists public.ideas (
 );
 
 -- ---------- STORAGE DOS ANEXOS ----------
--- Bucket publico onde ficam os arquivos que a Nicole anexa no card (panfleto,
+-- Bucket publico onde ficam os arquivos anexados no card (panfleto,
 -- foto, PDF) e que o Breno abre dentro do site antes de liberar. Publico aqui
 -- significa o mesmo que nas tabelas abaixo: quem tem o link le o arquivo. A
 -- protecao e a obscuridade da URL, nao autenticacao.
@@ -127,6 +187,18 @@ begin
   ) then
     alter publication supabase_realtime add table public.ideas;
   end if;
+  if not exists (
+    select 1 from pg_publication_tables
+    where pubname='supabase_realtime' and schemaname='public' and tablename='decisoes'
+  ) then
+    alter publication supabase_realtime add table public.decisoes;
+  end if;
+  if not exists (
+    select 1 from pg_publication_tables
+    where pubname='supabase_realtime' and schemaname='public' and tablename='cap_itens'
+  ) then
+    alter publication supabase_realtime add table public.cap_itens;
+  end if;
 end $$;
 
 -- ---------- RLS ----------
@@ -163,3 +235,34 @@ create policy "ideas: atualizacao publica" on public.ideas
   for update using (true) with check (true);
 create policy "ideas: exclusao publica" on public.ideas
   for delete using (true);
+
+-- Sem politica de exclusao: decisao tomada fica como historico.
+alter table public.decisoes enable row level security;
+drop policy if exists "decisoes: leitura publica" on public.decisoes;
+drop policy if exists "decisoes: escrita publica" on public.decisoes;
+drop policy if exists "decisoes: atualizacao publica" on public.decisoes;
+create policy "decisoes: leitura publica" on public.decisoes
+  for select using (true);
+create policy "decisoes: escrita publica" on public.decisoes
+  for insert with check (true);
+create policy "decisoes: atualizacao publica" on public.decisoes
+  for update using (true) with check (true);
+
+alter table public.cap_itens enable row level security;
+drop policy if exists "cap_itens: leitura publica" on public.cap_itens;
+drop policy if exists "cap_itens: escrita publica" on public.cap_itens;
+drop policy if exists "cap_itens: atualizacao publica" on public.cap_itens;
+create policy "cap_itens: leitura publica" on public.cap_itens
+  for select using (true);
+create policy "cap_itens: escrita publica" on public.cap_itens
+  for insert with check (true);
+create policy "cap_itens: atualizacao publica" on public.cap_itens
+  for update using (true) with check (true);
+
+alter table public.registro enable row level security;
+drop policy if exists "registro: leitura publica" on public.registro;
+drop policy if exists "registro: escrita publica" on public.registro;
+create policy "registro: leitura publica" on public.registro
+  for select using (true);
+create policy "registro: escrita publica" on public.registro
+  for insert with check (true);

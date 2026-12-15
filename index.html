@@ -323,17 +323,6 @@
   .tip .tip-mais{font-size:10.5px;color:var(--muted);font-style:italic;margin-top:4px}
   [data-tip]{cursor:help}
 
-  /* ---------- IDENTIDADE ---------- */
-  .eu{display:flex;align-items:center;gap:8px;background:var(--creme);border:1px solid var(--linha);
-    border-radius:20px;padding:4px 12px 4px 5px;margin-left:6px;flex-shrink:0;cursor:pointer;transition:border-color .12s}
-  .eu:hover{border-color:var(--dourado)}
-  .eu .av{width:23px;height:23px;border-radius:50%;background:var(--dourado);color:#fff;
-    display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0}
-  .eu .av.p-nicole{background:var(--c-inst)}
-  .eu .av.p-none{background:var(--bege);color:var(--muted)}
-  .eu .txt{display:flex;flex-direction:column;line-height:1.15;text-align:left}
-  .eu .txt b{font-size:12px;font-weight:600;color:var(--grafite)}
-  .eu .txt span{font-size:8.5px;letter-spacing:.7px;text-transform:uppercase;color:var(--muted);margin-top:2px}
   .seg .badge.fila{background:var(--dourado);color:#fff}
   .seg .badge.fila.zero{background:var(--bege);color:var(--muted)}
 
@@ -426,17 +415,6 @@
   .res-opt.on.dentro{background:var(--grafite);border-color:var(--grafite);color:#fff}
   .res-opt.on.acima{background:var(--verde);border-color:var(--verde);color:#fff}
 
-  /* ---------- MODAL DE IDENTIDADE ---------- */
-  .quem-opts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-  .quem-opt{border:1px solid var(--linha);background:var(--creme);border-radius:12px;padding:19px 14px;
-    display:flex;flex-direction:column;align-items:center;gap:10px}
-  .quem-opt:hover{border-color:var(--dourado);background:#FBF6EA}
-  .quem-opt.on{border-color:var(--dourado);background:#FBF6EA}
-  .quem-opt .av{width:46px;height:46px;border-radius:50%;background:var(--dourado);color:#fff;
-    display:flex;align-items:center;justify-content:center;font-size:19px;font-weight:700;font-family:var(--serif)}
-  .quem-opt .av.p-nicole{background:var(--c-inst)}
-  .quem-opt b{font-size:14.5px;font-family:var(--serif);font-weight:600}
-
   /* ---------- AVISO FLUTUANTE ---------- */
   .toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(10px);
     background:var(--grafite);color:#fff;font-size:12.5px;font-weight:600;padding:12px 19px;
@@ -448,6 +426,7 @@
     .toolbar{width:100%;margin-left:0}
   }
 </style>
+<link rel="stylesheet" href="sistema.css">
 </head>
 <body>
 
@@ -460,14 +439,13 @@
   </div>
 
   <div class="seg" id="viewSeg">
-    <button data-view="board" class="active">Quadro</button>
-    <button data-view="aprov">Aprovações <span class="badge fila zero" id="aprovCount">0</span></button>
+    <button data-view="decidir">Para decidir <span class="badge fila zero" id="decidirCount">0</span></button>
+    <button data-view="prod">Produções</button>
+    <button data-view="cap">CAP</button>
     <button data-view="ideas">Ideias <span class="badge" id="ideaCount">0</span></button>
     <button data-view="cal">Calendário</button>
     <button data-view="arch">Arquivados <span class="badge" id="archCount">0</span></button>
   </div>
-
-  <button class="eu" id="btnEu" title="Trocar de pessoa"></button>
 
   <div class="toolbar" id="toolbarBoard">
     <div class="filtro">
@@ -486,14 +464,16 @@
   </div>
 </header>
 
+<div class="previa-nota" id="previaNota">Prévia: os cards são os de verdade, mas nada do que você clicar aqui é salvo. Recarregar a página desfaz tudo.</div>
 <div class="alertbar" id="alertbar"></div>
 <div class="schemabar" id="schemabar"></div>
 
-<div class="board" id="board"></div>
+<div class="decidir-view" id="decidirView" style="display:none"></div>
+<div class="prod-view" id="prodView" style="display:none"></div>
+<div class="cap-view" id="capView" style="display:none"></div>
 <div class="ideas-view" id="ideasView" style="display:none"></div>
 <div class="cal-view" id="calView" style="display:none"></div>
 <div class="arch-view" id="archView" style="display:none"></div>
-<div class="aprov-view" id="aprovView" style="display:none"></div>
 
 <!-- MODAL CARD -->
 <div class="overlay" id="overlay">
@@ -514,7 +494,7 @@
       </div>
       <div class="field outros-box" id="outrosBox" style="display:none">
         <label>Outros · Material produzido</label>
-        <div class="hint-inline" style="margin-top:-3px;margin-bottom:9px">O que a Nicole produziu fora da câmera: panfleto, arte, foto, PDF de análise. Imagem e PDF abrem aqui dentro, para conferir sem baixar.</div>
+        <div class="hint-inline" style="margin-top:-3px;margin-bottom:9px">O que não é vídeo: panfleto, arte, foto, PDF de análise. Imagem e PDF abrem aqui dentro, para conferir sem baixar.</div>
         <div id="outrosAnxSlot"></div>
         <div id="outrosObsSlot"></div>
       </div>
@@ -529,21 +509,18 @@
         </div>
       </div>
       <div class="field row">
-        <div>
-          <label>Etapa</label>
-          <select id="fStage"></select>
-        </div>
+        <select id="fStage" style="display:none" aria-hidden="true"></select>
         <div>
           <label>Data da gravação</label>
           <input type="date" id="fGravacao">
         </div>
       </div>
-      <div class="hint-inline" style="margin-top:-9px;margin-bottom:15px">Data em que o vídeo foi ou será gravado. É dela que saem os 5 dias de prazo, então preencha também quando a gravação já aconteceu. Se a data for futura, o card sai sozinho de <b>Agendado</b> para <b>Gravado</b>.</div>
+      <div class="hint-inline" style="margin-top:-9px;margin-bottom:15px">Data em que o vídeo foi ou será gravado. É dela que saem os 5 dias de prazo, então preencha também quando a gravação já aconteceu. </div>
       <div class="field">
         <label>Data de entrega</label>
         <input type="date" id="fDataEntrega">
       </div>
-      <div class="hint-inline" style="margin-top:-9px;margin-bottom:15px">Preencher esta data move o card para <b>Entregue</b> e recalcula o prazo na hora. Deixe em branco para desfazer a entrega.</div>
+      <div class="hint-inline" style="margin-top:-9px;margin-bottom:15px">Preencher esta data leva o card para <b>Em produção</b> e recalcula o prazo na hora. Deixe em branco para desfazer a entrega.</div>
       <div class="hint-inline" id="mAvisoPrazo" style="display:none;margin-top:-11px;margin-bottom:15px;color:var(--ambar);background:var(--ambar-bg);border-radius:8px;padding:8px 10px">Sem a <b>data da gravação</b> não dá para contar os 5 dias, então este card fica sem situação de prazo. Preencha se quiser acompanhar atraso.</div>
       <div class="field">
         <label>Horário padrão de publicação</label>
@@ -552,11 +529,11 @@
       <div class="field">
         <label>Publicações por rede</label>
         <div class="areas-editor" id="areasEditor"></div>
-        <div class="hint-inline">Assim que uma dessas datas chegar, o card vai sozinho para <b>Postado</b>.</div>
+        <div class="hint-inline">Assim que uma dessas datas chegar, o card vai sozinho para <b>Publicado</b>.</div>
       </div>
       <div class="field" id="kitBox">
         <label>Kit de publicação</label>
-        <div class="hint-inline" style="margin-top:-3px;margin-bottom:9px">O pacote que a Nicole monta depois da entrega. Enquanto faltar alguma coisa aqui, o card não chega na fila de liberação.</div>
+        <div class="hint-inline" style="margin-top:-3px;margin-bottom:9px">O que vai ao ar. Com tudo preenchido, o post entregue vai sozinho para Aguardando aprovação.</div>
         <input id="fPubTitulo" placeholder="Título da publicação" style="margin-bottom:9px">
         <textarea id="fPubDescricao" placeholder="Descrição ou legenda que vai no post" style="margin-bottom:9px"></textarea>
         <input id="fPubCapa" placeholder="Capa: link do Canva, do Drive ou onde ela está">
@@ -603,7 +580,7 @@
       <div class="field" id="obsField">
         <label id="obsLabel">Observações</label>
         <textarea id="fObs" placeholder="Anotações do conteúdo"></textarea>
-        <div class="hint-inline" id="obsHint" style="display:none">Texto único e compartilhado: o Breno escreve a análise e a Nicole ajusta aqui mesmo. Vale o que estiver salvo por último.</div>
+        <div class="hint-inline" id="obsHint" style="display:none">Vale o que estiver salvo por último.</div>
       </div>
       <div class="field" id="resBox" style="display:none">
         <label>Como foi depois de publicado</label>
@@ -719,22 +696,6 @@
   </div>
 </div>
 
-<!-- MODAL QUEM ESTÁ USANDO -->
-<div class="overlay" id="overlayQuem">
-  <div class="modal" style="max-width:420px">
-    <div class="modal-head">
-      <h2>Quem está usando?</h2>
-      <button class="x" id="qClose">&times;</button>
-    </div>
-    <div class="modal-body">
-      <div class="field">
-        <div class="quem-opts" id="quemOpts"></div>
-      </div>
-      <div class="hint-inline">Fica salvo neste navegador e serve para o quadro saber de quem é cada aprovação. Não é senha: cada um aprova só em nome próprio, e é isso que faz o registro valer alguma coisa.</div>
-    </div>
-  </div>
-</div>
-
 <!-- MODAL PEDIR AJUSTE -->
 <div class="overlay" id="overlayAjuste">
   <div class="modal" style="max-width:470px">
@@ -772,6 +733,46 @@
   </div>
 </div>
 
+<!-- FICHA DO POST -->
+<div class="overlay" id="overlayFicha">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="fichaTitulo" style="max-width:680px">
+    <div class="modal-head"><h2 id="fichaTitulo"></h2><button class="x" id="fichaFecha" aria-label="Fechar">&times;</button></div>
+    <div class="modal-body" id="fichaCorpo"></div>
+    <div class="modal-foot"><select class="f" id="fichaMover" aria-label="Mover para outra fase"></select><button class="btn-ghost" id="fichaArquivar">Arquivar</button><button class="btn-ghost" id="fichaEditar">Editar o card</button></div>
+  </div>
+</div>
+
+<!-- PEDIR AJUSTE OU RECUSAR -->
+<div class="overlay" id="overlayDecide">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="dcTitulo" style="max-width:470px">
+    <div class="modal-head"><h2 id="dcTitulo"></h2><button class="x" id="dcFecha" aria-label="Fechar">&times;</button></div>
+    <div class="modal-body">
+      <div class="field"><label for="dcTexto" id="dcLabel" style="text-transform:none;letter-spacing:0;font-size:13px"></label>
+        <textarea id="dcTexto" style="min-height:110px"></textarea></div>
+      <div class="hint-inline" id="dcNota" style="font-size:12.5px;margin-bottom:12px"></div>
+    </div>
+    <div class="modal-foot"><button class="btn-ghost" id="dcCancela">Cancelar</button><button class="btn-primary" id="dcSalvar"></button></div>
+  </div>
+</div>
+
+<!-- CAP: ADICIONAR NA MAO -->
+<div class="overlay" id="overlayCap">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="cnTitulo" style="max-width:520px">
+    <div class="modal-head"><h2 id="cnTitulo">Adicionar ao CAP</h2><button class="x" id="cnFecha" aria-label="Fechar">&times;</button></div>
+    <div class="modal-body">
+      <div class="field row"><div><label for="cnTipo">O que é</label><select id="cnTipo"><option value="post">Post no Instagram</option><option value="avaliacao">Avaliação no Google</option></select></div>
+        <div><label for="cnData">Data</label><input type="date" id="cnData"></div></div>
+      <div class="field"><label>De quem</label><div id="cnChips"></div></div>
+      <div class="field" id="cnClienteBox"><label for="cnCliente">Cliente</label><input id="cnCliente"></div>
+      <div class="field"><label for="cnTexto">Texto ou trecho</label><textarea id="cnTexto"></textarea></div>
+      <div class="field"><label for="cnUrl">Link</label><input id="cnUrl" type="url" placeholder="https://"></div>
+      <div id="cnErro" role="alert" style="color:var(--vermelho);font-size:13px;min-height:18px"></div>
+    </div>
+    <div class="modal-foot"><button class="btn-ghost" id="cnCancela">Cancelar</button><button class="btn-primary" id="cnSalva">Adicionar</button></div>
+  </div>
+</div>
+
+<div class="desfazer" id="desfazer" role="status"><span></span><button>Desfazer</button></div>
 <div class="toast" id="toast"></div>
 <div class="tip" id="tip"></div>
 
@@ -789,17 +790,19 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
 <script src="config.js"></script>
+<script src="sistema.js"></script>
+<script src="cap.js"></script>
 <script>
 const DAY=86400000;
 const PRAZO_DIAS=5;
 const ARQUIVA_DIAS=5;
 
 const STAGES=[
-  {key:'produzir',label:'A produzir',emoji:'📝'},
-  {key:'agendado',label:'Agendado',emoji:'📅'},
+  {key:'produzir',label:'A gravar',emoji:'📝'},
+  {key:'agendado',label:'Gravação marcada',emoji:'📅'},
   {key:'gravado',label:'Gravado',emoji:'🎥'},
   {key:'entregue',label:'Entregue',emoji:'📦'},
-  {key:'postado',label:'Postado',emoji:'🚀'},
+  {key:'postado',label:'Publicado',emoji:'🚀'},
 ];
 const S_PROD=0,S_AGEND=1,S_GRAV=2,S_ENTR=3,S_POST=4;
 
@@ -833,7 +836,7 @@ let draftResNota='';
 let draftClassif=[];
 let draftAreas=[];
 let draftAnexos=[];
-let view='board';
+let view='decidir';
 let calYear=new Date().getFullYear();
 let calSelectedDay=null;
 
@@ -897,44 +900,26 @@ function isPristineChecklist(list){
   return CLASSIF.some(cl=>JSON.stringify(list)===JSON.stringify(checklistFor([cl])));
 }
 
-/* ---------- PESSOAS E IDENTIDADE ----------
-   Identificacao leve, sem senha. Serve para o quadro saber de quem e cada
-   aprovacao e para cada um enxergar a propria fila. Nao e autenticacao: o
-   que sustenta o registro e a regra combinada de so aprovar em nome proprio.
-   Fica salvo no navegador, entao cada pessoa escolhe uma vez. */
-const PESSOAS=[{key:'breno',nome:'Breno'},{key:'nicole',nome:'Nicole'}];
-const QUEMKEY='crm-conteudo-quem';
-let quem=null;
+/* ---------- QUEM USA ----------
+   So o Breno usa a Central desde 15/12/2026, entao nao ha perfis. O nome fica
+   nos registros para separar o que ele decidiu do que veio de rotina. */
+const quem='breno';
+const PESSOAS=[{key:'breno',nome:'Breno'},{key:'nicole',nome:'Nicole'}];   // Nicole so para ler o historico
 function nomeDe(k){const p=PESSOAS.find(x=>x.key===k);return p?p.nome:'—';}
-function iniDe(k){const n=nomeDe(k);return n==='—'?'?':n[0].toUpperCase();}
 function listaPt(arr){
   if(!arr||!arr.length) return '';
   if(arr.length===1) return arr[0];
   return arr.slice(0,-1).join(', ')+' e '+arr[arr.length-1];
 }
-function carregaQuem(){
-  try{ const v=localStorage.getItem(QUEMKEY); if(PESSOAS.some(p=>p.key===v)) quem=v; }catch(e){}
-}
-function defineQuem(k){
-  quem=k;
-  try{ localStorage.setItem(QUEMKEY,k); }catch(e){}
-  fecharQuem(); render();
-}
 
 /* ---------- AS DUAS TRAVAS ----------
-   pauta  guarda a entrada em Gravado.  Breno e Nicole aprovam o que vai ser
-          gravado, em qualquer ordem, antes da camera ligar. Depois de gravado
-          nao adianta mais discordar do gancho.
-   pub    guarda a entrada em Postado.  Nicole monta o kit (titulo, descricao,
-          capa e data) e manda; o Breno confere e libera. Nessa ordem.
-
-   Uma trava impede o avanco MANUAL. O que ela nao faz e mentir: se a data
-   chegar e a automacao mover o card, o registro vira um furo, visivel no
-   card, no alerta e no relatorio. O quadro nunca finge que a gravacao nao
-   aconteceu so porque ninguem clicou em aprovar. */
+   pauta  antes de gravar: depois nao adianta mais discordar do gancho.
+   pub    antes de ir ao ar.
+   As duas sao do Breno. Trava impede o avanco MANUAL; se a data chegar e o post
+   sair mesmo assim, o card diz que saiu sem OK. */
 const GATES=[
   {key:'pauta', guarda:S_GRAV, label:'Pauta aprovada', curto:'pauta',
-   ordem:['breno','nicole'], sequencial:false,
+   ordem:['breno'], sequencial:false,
    titulo:'Aprovação de pauta',
    pergunta:'O que vai ser gravado está de pé?',
    verbo:'grava',
@@ -945,7 +930,7 @@ const GATES=[
    furo:'Gravado sem aprovação de pauta',
    acao:'Aprovar pauta'},
   {key:'pub', guarda:S_POST, label:'Liberado para postar', curto:'publicação',
-   ordem:['nicole','breno'], sequencial:true,
+   ordem:['breno'], sequencial:false,
    titulo:'Liberação para postar',
    pergunta:'O pacote de publicação está do jeito que tem que ir para o ar?',
    verbo:'publica',
@@ -954,13 +939,12 @@ const GATES=[
               'Capa que faz parar o dedo',
               'Data e rede certas para o conteúdo'],
    furo:'Postado sem liberação',
-   acao:'Liberar para postar',
-   acaoPor:{nicole:'Mandar para o Breno conferir',breno:'Liberar para postar'}},
+   acao:'Liberar para postar'},
 ];
 const gateDe=k=>GATES.find(g=>g.key===k);
 /* Montar o pacote e liberar o pacote sao atos diferentes, entao o botao de
    cada um diz o que aquela pessoa esta de fato fazendo. */
-function rotuloAcao(g,pessoa){ return (g.acaoPor&&g.acaoPor[pessoa])||g.acao; }
+function rotuloAcao(g){ return g.acao; }
 
 /* ---------- MATERIAL ANEXADO ----------
    Panfleto, foto, PDF, arte: o Breno precisa ver a coisa, nao a descricao
@@ -999,7 +983,7 @@ function soOutros(c){
 }
 
 /* ---------- KIT DE PUBLICAÇÃO ----------
-   O que a Nicole precisa ter pronto antes de mandar para o Breno. Titulo so
+   O que precisa estar pronto antes da aprovacao. Titulo so
    e exigido quando tem YouTube envolvido, que e onde o titulo trabalha. */
 function exigeTitulo(c){
   return (c.classificacoes||[]).includes('Vídeo longo / YouTube')
@@ -1035,11 +1019,14 @@ function aprovDe(c,gk){
 function gateCompleto(c,gk){
   const a=aprovDe(c,gk);
   if(a.legado) return true;
+  /* OK carimbado pela rotina so vale para o que ja foi ao ar. */
+  if(gk==='pub') return okCentral(c) || (estadoOk(c)==='antigo' && c.stage>=S_POST);
   return gateDe(gk).ordem.every(p=>a[p]&&a[p].at);
 }
 function gateFaltam(c,gk){
   const a=aprovDe(c,gk);
   if(a.legado) return [];
+  if(gk==='pub') return gateCompleto(c,gk)?[]:['breno'];
   return gateDe(gk).ordem.filter(p=>!(a[p]&&a[p].at));
 }
 /* Na trava sequencial existe uma vez certa. Na paralela, os dois podem. */
@@ -1067,16 +1054,12 @@ function podeAprovar(c,gk,pessoa){
   if(gateCompleto(c,gk)) return {ok:false,motivo:'Esta etapa já está aprovada.'};
   if(!gateFaltam(c,gk).includes(pessoa)) return {ok:false,motivo:'Você já aprovou. Falta '+listaPt(quemEsperamos(c,gk).map(nomeDe))+'.'};
   if(g.sequencial && vezDe(c,gk)!==pessoa) return {ok:false,motivo:'Falta '+nomeDe(vezDe(c,gk))+' antes de você.'};
-  if(gk==='pub' && pessoa===g.ordem[0]){
-    const f=kitPendencias(c);
-    if(f.length) return {ok:false,motivo:'Falta '+listaPt(f)+' no kit de publicação.',kit:f};
-  }
   return {ok:true};
 }
 function aprova(c,gk,pessoa){
   const r=podeAprovar(c,gk,pessoa);
   if(!r.ok){ toast(r.motivo); return false; }
-  aprovDe(c,gk)[pessoa]={at:Date.now()};
+  carimbaOk(c,gk,pessoa);
   /* Trava refeita encerra o pedido que a tinha derrubado. Sem isso, um pedido
      ja atendido voltaria a aparecer na proxima vez que a trava abrisse, por
      outro motivo qualquer, acusando a pessoa de algo que ela ja corrigiu. */
@@ -1091,6 +1074,7 @@ function pedeAjuste(c,gk,pessoa,texto){
   const a=aprovDe(c,gk);
   gateDe(gk).ordem.forEach(p=>{ delete a[p]; });
   delete a.legado;
+  delete a.recusa;
   c.ajustes=(c.ajustes||[]).concat([{gate:gk,por:pessoa,at:Date.now(),texto:(texto||'').trim()}]);
 }
 /* Historico guarda tudo; em aberto e so o que ninguem atendeu ainda. */
@@ -1154,18 +1138,6 @@ function travaPara(c,ns){
 function furos(c){
   return GATES.filter(g=>c.stage>=g.guarda && !gateCompleto(c,g.key));
 }
-/* Caminho unico de qualquer mudanca manual de etapa. Travado, nao empurra:
-   abre o card na aprovacao que falta, que e o que destrava de verdade. */
-function tentaMover(c,ns){
-  const g=travaPara(c,ns);
-  if(g){
-    toast(STAGES[ns].label+' está travado: falta '+g.titulo.toLowerCase()+'.');
-    openCardModal(c);
-    return false;
-  }
-  enterStage(c,ns);
-  return true;
-}
 
 /* ---------- PRAZO DE CADA TRAVA ----------
    A aprovacao de pauta corre contra a data da gravacao; a liberacao corre
@@ -1188,24 +1160,6 @@ function quandoGate(c,g){
   return {txt,cls:d<=0?'red':(d===1?'soon':'neutral'),d};
 }
 
-/* ---------- FILA ----------
-   Um item por trava aberta de cada card que ainda nao passou dela. */
-function itensFila(){
-  const out=[];
-  cards.forEach(c=>{
-    if(c.archived) return;
-    GATES.forEach(g=>{
-      if(c.stage>=g.guarda) return;
-      if(gateCompleto(c,g.key)) return;
-      const meu=ehMinhaVez(c,g.key,quem);
-      out.push({c,g,meu,pode:meu?podeAprovar(c,g.key,quem):{ok:false,motivo:''},
-        quando:quandoGate(c,g)});
-    });
-  });
-  out.sort((a,b)=>a.quando.d-b.quando.d || a.c.createdAt-b.c.createdAt);
-  return out;
-}
-function contaMinhaFila(){ return itensFila().filter(i=>i.meu).length; }
 
 /* ---------- RESULTADO PÓS-PUBLICAÇÃO ----------
    A trava melhora o que sai. Isso aqui e o que faz o proximo mes sair melhor
@@ -1217,15 +1171,6 @@ const RESULTADOS=[
 ];
 const RESULTADO_DIAS=3;
 function rotuloResultado(k){const r=RESULTADOS.find(x=>x.key===k);return r?r.label:'';}
-/* Arquivado entra: arquivar e arrumacao do quadro, nao fim do aprendizado.
-   A janela de 60 dias evita que a estreia do recurso vire uma lista infinita
-   de conteudo antigo. */
-function pendentesResultado(){
-  const agora=Date.now();
-  return cards.filter(c=>c.stage===S_POST && !c.resultado && c.postadoAt
-      && agora>c.postadoAt+RESULTADO_DIAS*DAY && agora<c.postadoAt+60*DAY)
-    .sort((a,b)=>a.postadoAt-b.postadoAt);
-}
 
 /* ---------- HELPERS ---------- */
 const esc=s=>(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1305,6 +1250,7 @@ function runAutomations(){
   const changed=[];
   cards.forEach(c=>{
     if(c.archived) return;
+    if(estadoOk(c)==='recusado') return;   // recusado nao vira Postado so porque a data chegou
     let didChange=false;
     if(c.stage===S_AGEND && c.dataGravacao && hoje>c.dataGravacao){
       c.stage=S_GRAV;
@@ -1312,9 +1258,9 @@ function runAutomations(){
       if(!c.agendadoAt) c.agendadoAt=c.gravadoAt;
       didChange=true;
     }
-    if(c.stage!==S_POST && c.areas && c.areas.some(a=>a.data && hoje>=a.data)){
+    if(c.stage!==S_POST && c.areas && c.areas.some(a=>a.data && chegouAHora(c,a.data))){
       c.stage=S_POST;
-      const marco=c.areas.filter(a=>a.data&&hoje>=a.data).map(a=>new Date(a.data+'T00:00:00').getTime()).sort((x,y)=>x-y)[0];
+      const marco=c.areas.filter(a=>a.data&&chegouAHora(c,a.data)).map(a=>new Date(a.data+'T00:00:00').getTime()).sort((x,y)=>x-y)[0];
       c.postadoAt=marco||now;
       didChange=true;
     }
@@ -1394,7 +1340,9 @@ let temColunasAprov=true;
    recurso novo. */
 let temColunaAnexos=true;
 let temBucketAnexos=false;
-function cardToRow(c){
+/* novo=true so ao inserir. Numa atualizacao, os campos que o Mac Mini e o
+   Claude preenchem ficam de fora, para a tela nao gravar por cima deles. */
+function cardToRow(c,novo){
   const r={
     id:c.id, title:c.title, classificacoes:c.classificacoes, corretor:c.corretor, codigo:c.codigo,
     data_gravacao:c.dataGravacao||null, areas:c.areas, pub_hora:c.pubHora, link:c.link, obs:c.obs,
@@ -1420,6 +1368,8 @@ function cardToRow(c){
     r.resultado=c.resultado||null;
   }
   if(temColunaAnexos) r.anexos=anexosDe(c);
+  if(novo===true && temSistema) Object.assign(r,{fase:c.fase||null,autor:c.autor||null,creditos:c.creditos==null?null:c.creditos,
+    previa:c.previa||[],regras:c.regras||[],aviso_corretor:c.avisoCorretor||null});
   return r;
 }
 function rowToCard(r){
@@ -1439,6 +1389,9 @@ function rowToCard(r){
     pubTitulo:r.pub_titulo||'', pubDescricao:r.pub_descricao||'', pubCapa:r.pub_capa||'',
     resultado:r.resultado||null,
     anexos:Array.isArray(r.anexos)?r.anexos:[],
+    fase:r.fase||null, autor:r.autor||null, creditos:r.creditos==null?null:+r.creditos,
+    previa:Array.isArray(r.previa)?r.previa:[], regras:Array.isArray(r.regras)?r.regras:[],
+    avisoCorretor:r.aviso_corretor||null,
   };
 }
 function ideaToRow(i){
@@ -1449,7 +1402,7 @@ function rowToIdea(r){
   return {id:r.id, titulo:r.titulo, formato:r.formato||'', prioridade:r.prioridade||'Média',
     descricao:r.descricao||'', referencia:r.referencia||'', createdAt:r.created_at?new Date(r.created_at).getTime():Date.now()};
 }
-async function dbInsertCard(c){ if(!cloud)return; const{error}=await sb.from('cards').insert(cardToRow(c)); if(error)console.error('insert card',error); flashSaving(); }
+async function dbInsertCard(c){ if(!cloud)return; const{error}=await sb.from('cards').insert(cardToRow(c,true)); if(error)console.error('insert card',error); flashSaving(); }
 async function dbUpdateCard(c){ if(!cloud)return; const{error}=await sb.from('cards').update(cardToRow(c)).eq('id',c.id); if(error)console.error('update card',error); flashSaving(); }
 async function dbDeleteCard(id){ if(!cloud)return; const{error}=await sb.from('cards').delete().eq('id',id); if(error)console.error('delete card',error); flashSaving(); }
 async function dbInsertIdea(i){ if(!cloud)return; const{error}=await sb.from('ideas').insert(ideaToRow(i)); if(error)console.error('insert idea',error); flashSaving(); }
@@ -1565,6 +1518,7 @@ async function load(){
   if(cloud){
     await sondaColunas();
     await sondaAnexos();
+    await carregaSistema();
     try{
       const [cardsRes,ideasRes]=await Promise.all([
         sb.from('cards').select('*').order('created_at',{ascending:true}),
@@ -1574,7 +1528,8 @@ async function load(){
       if(ideasRes.error) throw ideasRes.error;
       cards=(cardsRes.data||[]).map(rowToCard);
       ideas=(ideasRes.data||[]).map(rowToIdea);
-      subscribeRealtime();
+      if(PREVIA){ cloud=false; await enriquecePrevia(); }   // daqui em diante, nada vai para o banco
+      else subscribeRealtime();
     }catch(e){
       console.error('não foi possível carregar do Supabase, usando modo local',e);
       cloud=false;
@@ -1627,6 +1582,7 @@ function flashSaving(){
   saveTimer=setTimeout(()=>s.classList.remove('on'),1100);
 }
 function persistLocal(){
+  if(PREVIA) return;
   try{ localStorage.setItem(KEY,JSON.stringify({cards,ideas})); flashSaving(); }catch(e){console.error('storage',e)}
 }
 
@@ -1698,28 +1654,6 @@ function fmtQuando(ts){
     d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
 }
 
-/* ---------- CHIP DE IDENTIDADE ---------- */
-function renderEu(){
-  const b=document.getElementById('btnEu');
-  if(quem){
-    b.innerHTML=`<span class="av p-${quem}">${esc(iniDe(quem))}</span>`+
-      `<span class="txt"><b>${esc(nomeDe(quem))}</b><span>trocar</span></span>`;
-  }else{
-    b.innerHTML=`<span class="av p-none">?</span>`+
-      `<span class="txt"><b>Quem é você?</b><span>identifique-se</span></span>`;
-  }
-}
-function abrirQuem(){
-  const box=document.getElementById('quemOpts');
-  box.innerHTML=PESSOAS.map(p=>
-    `<button type="button" class="quem-opt ${quem===p.key?'on':''}" data-quem="${p.key}">
-      <span class="av p-${p.key}">${esc(p.nome[0])}</span><b>${esc(p.nome)}</b>
-    </button>`).join('');
-  box.querySelectorAll('[data-quem]').forEach(b=>
-    b.addEventListener('click',()=>defineQuem(b.dataset.quem)));
-  document.getElementById('overlayQuem').classList.add('open');
-}
-function fecharQuem(){ document.getElementById('overlayQuem').classList.remove('open'); }
 
 /* ---------- MODAL DE PEDIDO DE AJUSTE ---------- */
 let ajusteCtx=null;
@@ -1785,282 +1719,33 @@ function anexoThumbHtml(a,verAttr,comDel){
     (comDel?`<button type="button" class="del" data-anxdel="${esc(a.id)}" title="Remover">&times;</button>`:'')+
     `</div>`;
 }
-function anexosStripHtml(c){
-  const l=anexosDe(c);
-  if(!l.length) return '';
-  return `<div class="anx-strip">`+
-    l.map(a=>anexoThumbHtml(a,`data-vz="${esc(c.id)}|${esc(a.id)}"`,false)).join('')+`</div>`;
-}
 
-/* ---------- SELO DE APROVAÇÃO NO CARD DO QUADRO ----------
-   Uma linha, sempre a mesma pergunta respondida: em quem está a bola. */
-function seloCard(c){
-  const fs=furos(c);
-  if(fs.length) return `<div class="selo furo">⚠ ${esc(fs[0].furo)}</div>`;
-  const g=GATES.find(g=>c.stage<g.guarda && !gateCompleto(c,g.key));
-  if(!g){
-    const prox=GATES.find(g=>c.stage<g.guarda);
-    return prox?`<div class="selo ok">✓ ${esc(prox.label)}</div>`:'';
-  }
-  const q=quandoGate(c,g);
-  const qh=q.txt?`<span class="q">${esc(q.txt)}</span>`:'';
-  const ped=ajustePendente(c,g.key);
-  if(ped) return `<div class="selo ajuste">↩ ${esc(nomeDe(ped.por))} pediu ajuste${qh}</div>`;
-  if(ehMinhaVez(c,g.key,quem)) return `<div class="selo voce">✋ Espera você · ${esc(g.curto)}${qh}</div>`;
-  const espera=quemEsperamos(c,g.key).map(nomeDe);
-  return `<div class="selo outro">⏳ Com ${esc(listaPt(espera))} · ${esc(g.curto)}${qh}</div>`;
-}
-/* Pedido de mudanca em aberto aparece no quadro mesmo sem travar etapa: a
-   lista existe para ser vista sem abrir card nenhum. */
-function seloRecados(c){
-  const l=recadosAbertos(c);
-  if(!l.length) return '';
-  const ult=l[l.length-1];
-  const txt = l.length===1
-    ? esc(nomeDe(ult.por))+' pediu mudança'
-    : l.length+' pedidos de mudança';
-  return `<div class="selo recado">💬 ${txt}</div>`;
-}
-function seloResultado(c){
-  if(!c.resultado||!c.resultado.nota) return '';
-  const rot=rotuloResultado(c.resultado.nota);
-  return `<div class="selo res-${esc(c.resultado.nota)}">📊 ${esc(rot)}</div>`;
-}
 
-/* ---------- VIEW DE APROVAÇÕES ----------
-   A fila existe porque trava que depende de alguem lembrar de olhar e a
-   mesma coisa que nao ter trava. Aqui entra ordenado por quem vai ao ar
-   primeiro, nao por quem chegou primeiro. */
-function furosRecentes(dias){
-  const lim=Date.now()-dias*DAY;
-  const out=[];
-  cards.forEach(c=>{
-    furos(c).forEach(g=>{
-      const marco = g.key==='pauta' ? (c.gravadoAt||c.createdAt) : (c.postadoAt||c.createdAt);
-      if(marco>=lim) out.push({c,g,marco});
-    });
-  });
-  return out.sort((a,b)=>b.marco-a.marco);
-}
-/* Um item por pedido de mudanca em aberto, do quadro todo. E a lista que
-   responde "o que o outro quer que eu arrume". */
-function recadosAbertosTodos(){
-  const out=[];
-  cards.forEach(c=>{
-    if(c.archived) return;
-    (c.ajustes||[]).forEach((a,i)=>{ if(!a.gate && !a.resolvidoEm) out.push({c,a,idx:i}); });
-  });
-  return out.sort((x,y)=>(y.a.at||0)-(x.a.at||0));
-}
-function cardFilaHtml(i,modo){
-  const {c,g,quando}=i;
-  const urg = quando.cls==='red'||quando.cls==='soon';
-  const cls = modo==='meu' ? (urg?'aprov-card urgente':'aprov-card') : 'aprov-card espera';
-  const linhaImovel=[c.corretor?esc(c.corretor):'',c.codigo?'código '+esc(c.codigo):'',
-    (c.classificacoes||[]).map(esc).join(' · ')].filter(Boolean).join(' · ');
-  const ped=ajustePendente(c,g.key);
-  let corpo='';
-  if(modo==='meu'){
-    corpo+=`<div class="criterios"><div class="t">${esc(g.pergunta)}</div>`+
-      `<ul>${g.criterios.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div>`;
-  }
-  /* Na liberacao, o material vem junto: quem decide tem que poder olhar antes
-     de clicar, sem sair daqui. */
-  if(g.key==='pub') corpo+=anexosStripHtml(c);
-  if(ped){
-    corpo+=`<div class="pedido"><b>Ajuste pedido por ${esc(nomeDe(ped.por))} · ${esc(fmtQuando(ped.at))}</b>${esc(ped.texto)}</div>`;
-  }
-  const abertos=recadosAbertos(c);
-  if(abertos.length){
-    const u=abertos[abertos.length-1];
-    corpo+=`<div class="pedido"><b>Pedido de mudança de ${esc(nomeDe(u.por))} · ${esc(fmtQuando(u.at))}</b>${esc(u.texto)}</div>`;
-  }
-  let acoes='';
-  if(modo==='meu'){
-    if(i.pode.ok){
-      acoes=`<button class="btn-ok" data-ap="${c.id}|${g.key}">✓ ${esc(rotuloAcao(g,quem))}</button>`+
-        `<button class="btn-ajuste" data-aj="${c.id}|${g.key}">Pedir ajuste</button>`+
-        `<button class="btn-abrir" data-ab="${c.id}">Abrir</button>`;
-    }else{
-      corpo+=`<div class="falta">${esc(i.pode.motivo)}</div>`;
-      acoes=`<button class="btn-abrir" style="margin-left:0" data-ab="${c.id}">Abrir e completar</button>`;
-    }
-  }else{
-    const espera=quemEsperamos(c,g.key).map(nomeDe);
-    corpo+=`<div class="m" style="margin-bottom:10px">Aguardando ${esc(listaPt(espera))}.</div>`;
-    acoes=`<button class="btn-abrir" style="margin-left:0" data-ab="${c.id}">Abrir</button>`;
-  }
-  return `<div class="${cls}">
-    <div class="gate">${esc(g.titulo)} <span class="quando ${esc(quando.cls)}">· ${esc(quando.txt)}</span></div>
-    <h4>${esc(c.title)}</h4>
-    ${linhaImovel?`<div class="m">${linhaImovel}</div>`:''}
-    ${corpo}
-    <div class="row">${acoes}</div>
-  </div>`;
-}
-function renderAprovView(){
-  const box=document.getElementById('aprovView');
-  const itens=itensFila();
-  const meus=itens.filter(i=>i.meu);
-  const outros=itens.filter(i=>!i.meu);
-  const furosAgora=furosRecentes(30).filter(f=>!f.c.archived);
-  const furos30=furosRecentes(30);
-  const resPend=pendentesResultado();
-  const recadosPend=recadosAbertosTodos();
-  const outro=PESSOAS.find(p=>p.key!==quem);
-
-  let html=`<h2>Aprovações</h2>
-    <div class="hint">Nada entra em <b>Gravado</b> sem a pauta aprovada pelos dois, e nada entra em <b>Postado</b> sem a Nicole montar o kit e o Breno liberar. Esta fila é ordenada por quem vai ao ar primeiro.</div>`;
-
-  if(!quem){
-    html+=`<div class="aprov-sec"><div class="mbox alerta">
-      <div class="cab">Falta dizer quem é você</div>
-      <div class="linha">Sem isso o quadro não sabe de quem é cada aprovação e não dá para aprovar nada.</div>
-      <div class="acoes"><button class="btn-primary" id="aprovIdent">Me identificar</button></div>
-    </div></div>`;
-  }
-
-  if(quem){
-    html+=`<div class="aprov-sec">
-      <h3 class="${meus.length?'urg':''}">Na sua mão <span class="n">${meus.length}</span></h3>
-      <div class="sub">O que não anda enquanto você não olhar.</div>`;
-    html+= meus.length
-      ? `<div class="aprov-grid">${meus.map(i=>cardFilaHtml(i,'meu')).join('')}</div>`
-      : `<div class="aprov-empty">✓ Nada esperando você. A fila está limpa.</div>`;
-    html+=`</div>`;
-  }
-
-  if(recadosPend.length){
-    html+=`<div class="aprov-sec">
-      <h3 class="urg">Pedidos de mudança <span class="n">${recadosPend.length}</span></h3>
-      <div class="sub">O que alguém pediu para melhorar e ninguém marcou como feito ainda.
-        Não trava etapa nenhuma: é a lista do que falta arrumar no material.</div>
-      <div class="aprov-grid">`+recadosPend.map(r=>`
-        <div class="aprov-card espera">
-          <div class="gate">Pedido de ${esc(nomeDe(r.a.por))} · ${esc(fmtQuando(r.a.at))}</div>
-          <h4>${esc(r.c.title)}</h4>
-          ${anexosStripHtml(r.c)}
-          <div class="pedido"><b>O que mudar</b>${esc(r.a.texto)}</div>
-          <div class="row">
-            ${quem?`<button class="btn-ok" data-convrs="${esc(r.c.id)}|${r.idx}">✓ Marcar como feito</button>`:''}
-            <button class="btn-abrir" data-ab="${esc(r.c.id)}">Abrir</button>
-          </div>
-        </div>`).join('')+`</div></div>`;
-  }
-
-  html+=`<div class="aprov-sec">
-    <h3>Esperando ${esc(quem?nomeDe(outro.key):'os dois')} <span class="n">${outros.length}</span></h3>
-    <div class="sub">Está andando, só não depende de você agora.</div>`;
-  html+= outros.length
-    ? `<div class="aprov-grid">${outros.map(i=>cardFilaHtml(i,'outro')).join('')}</div>`
-    : `<div class="aprov-nada">Nada pendente do outro lado.</div>`;
-  html+=`</div>`;
-
-  if(furosAgora.length || furos30.length){
-    html+=`<div class="aprov-sec">
-      <h3>Passou sem aprovação <span class="n">${furosAgora.length}</span></h3>
-      <div class="sub">A data chegou e o card andou sozinho antes de alguém liberar.
-        ${furos30.length} ${furos30.length===1?'vez':'vezes'} nos últimos 30 dias, contando o que já foi arquivado.
-        Aprovar agora ainda fecha o registro.</div>`;
-    html+= furosAgora.length
-      ? `<div class="aprov-grid">`+furosAgora.map(f=>{
-          const faltam=gateFaltam(f.c,f.g.key).map(nomeDe);
-          return `<div class="aprov-card urgente">
-            <div class="gate">${esc(f.g.titulo)}</div>
-            <h4>${esc(f.c.title)}</h4>
-            <div class="m">${esc(f.g.furo)}. Faltou ${esc(listaPt(faltam))}.</div>
-            <div class="row">
-              ${quem&&faltam.length&&gateFaltam(f.c,f.g.key).includes(quem)
-                ? `<button class="btn-ok" data-ap="${f.c.id}|${f.g.key}">✓ Registrar meu aval agora</button>`:''}
-              <button class="btn-abrir" data-ab="${f.c.id}">Abrir</button>
-            </div>
-          </div>`;
-        }).join('')+`</div>`
-      : `<div class="aprov-nada">Nenhum furo em aberto no quadro agora.</div>`;
-    html+=`</div>`;
-  }
-
-  if(resPend.length){
-    html+=`<div class="aprov-sec">
-      <h3>Fechar o ciclo <span class="n">${resPend.length}</span></h3>
-      <div class="sub">Publicado há mais de ${RESULTADO_DIAS} dias e ainda sem leitura de resultado.
-        É isso que faz o mês que vem sair diferente deste.</div>
-      <div class="aprov-grid">`+resPend.map(c=>{
-        const redes=(c.areas||[]).filter(a=>a.data).map(a=>esc(a.rede)+' '+fmtISO(a.data)).join(' · ');
-        return `<div class="aprov-card espera">
-          <div class="gate">Postado em ${esc(fmtTs(c.postadoAt))}${c.archived?' · arquivado':''}</div>
-          <h4>${esc(c.title)}</h4>
-          ${redes?`<div class="m">${redes}</div>`:''}
-          <div class="res-opts" style="margin-bottom:10px">`+
-            RESULTADOS.map(r=>`<button type="button" class="res-opt ${r.key}" data-res="${c.id}|${r.key}">${esc(r.label)}</button>`).join('')+
-          `</div>
-          <div class="row"><button class="btn-abrir" style="margin-left:0" data-ab="${c.id}">Abrir para anotar o porquê</button></div>
-        </div>`;
-      }).join('')+`</div></div>`;
-  }
-
-  box.innerHTML=html;
-
-  const bi=document.getElementById('aprovIdent');
-  if(bi) bi.addEventListener('click',abrirQuem);
-  box.querySelectorAll('[data-ap]').forEach(b=>b.addEventListener('click',()=>{
-    const [id,gk]=b.dataset.ap.split('|');
-    const c=cards.find(x=>x.id===id); if(!c) return;
-    if(aprova(c,gk,quem)){
-      syncCard(c);
-      toast(gateCompleto(c,gk)
-        ? gateDe(gk).label+': tudo aprovado, o card está liberado.'
-        : 'Seu aval está registrado. Falta '+listaPt(quemEsperamos(c,gk).map(nomeDe))+'.');
-      render();
-    }
-  }));
-  box.querySelectorAll('[data-aj]').forEach(b=>b.addEventListener('click',()=>{
-    const [id,gk]=b.dataset.aj.split('|');
-    abrirAjuste(id,gk);
-  }));
-  box.querySelectorAll('[data-ab]').forEach(b=>b.addEventListener('click',()=>{
-    const c=cards.find(x=>x.id===b.dataset.ab); if(c) openCardModal(c);
-  }));
-  box.querySelectorAll('[data-convrs]').forEach(b=>b.addEventListener('click',()=>{
-    const [id,idx]=b.dataset.convrs.split('|');
-    const c=cards.find(x=>x.id===id); if(!c) return;
-    if(marcaRecadoFeito(c,+idx,quem)){
-      syncCard(c); render();
-      toast('Pedido marcado como feito. Saiu da lista e fica no histórico do card.');
-    }
-  }));
-  box.querySelectorAll('[data-res]').forEach(b=>b.addEventListener('click',()=>{
-    const [id,nota]=b.dataset.res.split('|');
-    const c=cards.find(x=>x.id===id); if(!c) return;
-    c.resultado={nota,texto:(c.resultado&&c.resultado.texto)||'',at:Date.now(),por:quem||null};
-    syncCard(c); render();
-    toast('Resultado anotado. Abra o card para registrar o porquê, que é o que ensina.');
-  }));
-}
 
 /* ---------- RENDER ROOT ---------- */
 function currentFilterClass(){return document.getElementById('fClass').value}
 function currentSearch(){return document.getElementById('fSearch').value.trim().toLowerCase()}
 function render(){
   tipReset();
-  document.getElementById('board').style.display = view==='board'?'flex':'none';
+  document.getElementById('decidirView').style.display = view==='decidir'?'block':'none';
+  document.getElementById('prodView').style.display = view==='prod'?'flex':'none';
+  document.getElementById('capView').style.display = view==='cap'?'block':'none';
+  document.body.classList.toggle('painel',view==='decidir'||view==='prod'||view==='cap');
   document.getElementById('ideasView').style.display = view==='ideas'?'block':'none';
   document.getElementById('calView').style.display = view==='cal'?'block':'none';
   document.getElementById('archView').style.display = view==='arch'?'block':'none';
-  document.getElementById('aprovView').style.display = view==='aprov'?'block':'none';
-  document.getElementById('toolbarBoard').style.display = view==='board'?'flex':'none';
+  document.getElementById('toolbarBoard').style.display = view==='prod'?'flex':'none';
   document.getElementById('toolbarIdeas').style.display = view==='ideas'?'flex':'none';
   document.querySelectorAll('#viewSeg button').forEach(b=>b.classList.toggle('active',b.dataset.view===view));
   document.getElementById('archCount').textContent=cards.filter(c=>c.archived).length;
   document.getElementById('ideaCount').textContent=ideas.length;
-  const nFila=contaMinhaFila();
-  const bFila=document.getElementById('aprovCount');
-  bFila.textContent=nFila; bFila.classList.toggle('zero',nFila===0);
-  renderEu();
+  const nDec=filaDecidir().length, bDec=document.getElementById('decidirCount');
+  bDec.textContent=nDec; bDec.classList.toggle('zero',nDec===0);
   renderSchemabar();
   renderAlertbar();
-  if(view==='board'){ renderBoard(); renderMetas(); }
-  else if(view==='aprov') renderAprovView();
+  if(view==='decidir') renderDecidir();
+  else if(view==='prod'){ renderProducoes(); renderMetas(); }
+  else if(view==='cap') renderCap();
   else if(view==='ideas') renderIdeas();
   else if(view==='cal') renderCalendar();
   else renderArchive();
@@ -2078,35 +1763,13 @@ function renderAlertbar(){
     partes.push(`<span${tip}>⚠ ${atrasados.length} atrasado${atrasados.length>1?'s':''} na entrega</span>`);
   }
 
-  const meus=itensFila().filter(i=>i.meu);
-  if(meus.length){
-    const urgentes=meus.filter(i=>i.quando.d<=1).length;
-    const tip=tipRegister('Esperando você',meus.map(i=>i.c.title+' · '+i.g.curto));
-    partes.push(`<span class="ir-fila" style="text-decoration:underline;cursor:pointer"${tip}>`+
-      `✋ ${meus.length} esperando você`+
-      (urgentes?`, ${urgentes} para até amanhã`:'')+`</span>`);
-  }
-
-  const recs=recadosAbertosTodos();
-  if(recs.length){
-    const tip=tipRegister('Pedidos de mudança em aberto',
-      recs.map(r=>r.c.title+' · '+nomeDe(r.a.por)));
-    partes.push(`<span class="ir-fila" style="text-decoration:underline;cursor:pointer"${tip}>`+
-      `💬 ${recs.length} pedido${recs.length>1?'s':''} de mudança</span>`);
-  }
-
-  const abertos=[];
-  cards.forEach(c=>{ if(!c.archived) furos(c).forEach(g=>abertos.push(c.title+' · '+g.furo)); });
-  if(abertos.length){
-    const tip=tipRegister('Passou sem aprovação',abertos);
-    partes.push(`<span class="ir-fila" style="text-decoration:underline;cursor:pointer"${tip}>`+
-      `⚡ ${abertos.length} passou sem aprovação</span>`);
-  }
+  const n=filaDecidir().length;
+  if(n) partes.push(`<span class="ir-decidir" style="text-decoration:underline;cursor:pointer">${n} para você decidir</span>`);
 
   if(partes.length){
     bar.classList.add('on');
     bar.innerHTML=partes.join('<span style="opacity:.4">·</span>');
-    bar.querySelectorAll('.ir-fila').forEach(el=>el.addEventListener('click',()=>{view='aprov';render();}));
+    bar.querySelectorAll('.ir-decidir').forEach(el=>el.addEventListener('click',()=>{view='decidir';render();}));
   }else bar.classList.remove('on');
 }
 /* Sem as colunas no banco a aprovacao nao teria onde morar. Em vez de fingir
@@ -2118,6 +1781,7 @@ function renderSchemabar(){
   if(!temColunasAprov) faltas.push('as colunas das aprovações, então elas não salvam');
   if(!temColunaAnexos) faltas.push('a coluna dos anexos, então material anexado não salva');
   else if(!temBucketAnexos) faltas.push('o bucket <b>anexos</b> no Storage, então não dá para subir arquivo, só anexar por link');
+  if(!temSistema) faltas.push('a atualização do painel (fases, prévia e a tabela de decisões)');
   if(!faltas.length){ b.classList.remove('on'); return; }
   b.classList.add('on');
   b.innerHTML='⚠ Falta '+listaPt(faltas)+'. '+
@@ -2125,36 +1789,6 @@ function renderSchemabar(){
     'O resto do quadro segue funcionando normal.';
 }
 
-function renderBoard(){
-  const cl=currentFilterClass();
-  const q=currentSearch();
-  const board=document.getElementById('board');
-  board.innerHTML='';
-  STAGES.forEach((st,si)=>{
-    let list=cards.filter(c=>!c.archived && c.stage===si
-      && (!cl||c.classificacoes.includes(cl))
-      && (!q || c.title.toLowerCase().includes(q) || (c.corretor||'').toLowerCase().includes(q)));
-    list.sort((a,b)=>urgencyKey(a,si)-urgencyKey(b,si));
-    const col=document.createElement('div');
-    col.className='col';
-    const tipCol=tipRegister(st.label,list.map(c=>c.title));
-    col.innerHTML=`<div class="col-head"><span class="emoji">${st.emoji}</span><h3>${st.label}</h3><span class="count"${tipCol}>${list.length}</span></div>`;
-    const body=document.createElement('div');
-    body.className='col-body';body.dataset.stage=si;
-    body.addEventListener('dragover',e=>{e.preventDefault();body.classList.add('drop')});
-    body.addEventListener('dragleave',()=>body.classList.remove('drop'));
-    body.addEventListener('drop',e=>{
-      e.preventDefault();body.classList.remove('drop');
-      const id=e.dataTransfer.getData('id');const c=cards.find(x=>x.id===id);
-      if(c&&c.stage!==si){ if(tentaMover(c,si)) syncCard(c); render(); }
-    });
-    if(list.length===0){
-      body.innerHTML=`<div class="col-empty">${si===S_PROD?'Anote aqui as ideias em produção.':'Nada por aqui.'}</div>`;
-    }else list.forEach(c=>body.appendChild(cardEl(c,si)));
-    col.appendChild(body);
-    board.appendChild(col);
-  });
-}
 
 /* Mesmo texto e cor exibidos no card e no relatorio de acompanhamento,
    para os dois nunca divergirem. */
@@ -2193,62 +1827,6 @@ function situacaoInfo(c,si){
   return parts;
 }
 
-function cardEl(c,si){
-  const el=document.createElement('div');
-  el.className='card';el.draggable=true;
-
-  const overdue = isOverdue(c,si);
-  if(overdue || c.deliveryStatus==='late') el.classList.add('red');
-  else if(c.deliveryStatus==='ontime') el.classList.add('green');
-  else el.style.borderLeftColor=CCOR[c.classificacoes[0]]||'var(--dourado)';
-
-  const done=c.checklist.filter(i=>i.done).length,total=c.checklist.length;
-  const pct=total?Math.round(done/total*100):0;
-  const imv=[c.corretor?`<b>${esc(c.corretor)}</b>`:'',c.codigo?`código ${esc(c.codigo)}`:''].filter(Boolean).join(' · ');
-
-  const classifHtml=c.classificacoes.map(cl=>`<span class="dotc" style="background:${CCOR[cl]}"></span>${esc(cl)}`).join(' ');
-
-  let metaLines='';
-  if(c.dataGravacao && si<=S_GRAV) metaLines+=`<div class="meta-line">🎥 Grava <b>${fmtISO(c.dataGravacao)}</b></div>`;
-  const nAnx=anexosDe(c).length;
-  if(nAnx) metaLines+=`<div class="meta-line">📎 ${nAnx} ${nAnx===1?'arquivo anexado':'arquivos anexados'}</div>`;
-
-  let redesHtml='';
-  if(c.areas && c.areas.length){
-    redesHtml='<div class="redes">'+c.areas.map(a=>`<span class="rdot" style="background:${RCOR[a.rede]||'var(--bege)'}" title="${esc(a.rede)}${a.data?' · '+fmtISO(a.data):''}"></span>`).join('')+'</div>';
-  }
-
-  const foot=situacaoInfo(c,si).map(p=>`<span class="pill ${p.cls}">${p.text}</span>`).join('');
-
-  el.innerHTML=`
-    <div class="acts">
-      <button data-mv="-1" ${si===0?'disabled':''} title="Voltar etapa">‹</button>
-      <button data-mv="1" ${si===STAGES.length-1?'disabled':''} title="Avançar etapa">›</button>
-      <button class="arch" data-arch="1" title="Arquivar">⤓</button>
-    </div>
-    <div class="classif">${classifHtml}</div>
-    <h4>${esc(c.title)}</h4>
-    ${imv?`<div class="imovel">${imv}</div>`:''}
-    ${metaLines}
-    ${redesHtml}
-    <div class="foot">${foot}</div>
-    ${seloCard(c)}
-    ${seloRecados(c)}
-    ${seloResultado(c)}
-    ${total?`<div class="chkbar"><div class="track"><div class="fill" style="width:${pct}%"></div></div><span class="frac">${done}/${total}</span></div>`:''}
-  `;
-  el.addEventListener('dragstart',e=>{e.dataTransfer.setData('id',c.id);el.classList.add('dragging')});
-  el.addEventListener('dragend',()=>el.classList.remove('dragging'));
-  el.addEventListener('click',e=>{
-    const mv=e.target.closest('[data-mv]');
-    if(mv){e.stopPropagation();const ns=c.stage+ +mv.dataset.mv;
-      if(ns>=0&&ns<STAGES.length){ if(tentaMover(c,ns)) syncCard(c); render(); } return;}
-    const ar=e.target.closest('[data-arch]');
-    if(ar){e.stopPropagation();c.archived=true;syncCard(c);render();return;}
-    openCardModal(c);
-  });
-  return el;
-}
 
 /* ---------- METAS ---------- */
 function renderMetas(){
@@ -2302,7 +1880,7 @@ function renderIdeas(){
     cards.push(c);
     ideas=ideas.filter(x=>x.id!==idea.id);
     syncNewCard(c);syncDeleteIdea(idea.id);
-    view='board';render();
+    view='prod';render();
   }));
   box.querySelectorAll('[data-edit]').forEach(b=>b.addEventListener('click',()=>{
     const idea=ideas.find(x=>x.id===b.dataset.edit);if(idea) openIdeaModal(idea);
@@ -2453,7 +2031,7 @@ function renderAreasEditor(){
   box.appendChild(add);
 }
 /* ---------- KIT DE PUBLICAÇÃO NO MODAL ----------
-   Valida o que esta na tela, nao o que esta salvo, para a Nicole ver a
+   Valida o que esta na tela, nao o que esta salvo, para o Breno ver a
    pendencia sumir enquanto digita. */
 function kitDoDraft(){
   return {
@@ -2669,7 +2247,6 @@ function enviaRecado(){
   const txt=ta.value.trim();
   if(!editingCardId){ toast('Salve o card primeiro: o pedido precisa de um card para morar.'); return; }
   if(!txt){ ta.focus(); ta.style.borderColor='var(--vermelho)'; return; }
-  if(!quem){ abrirQuem(); return; }
   if(!aprovacoesPersistem()){
     toast('O banco ainda não guarda isto. Rode a atualização do supabase/schema.sql antes.');
     return;
@@ -2713,10 +2290,10 @@ function gateBoxHtml(c,g){
   }
 
   const esperando=quemEsperamos(c,g.key);
-  const linhas=g.ordem.map(p=>{
+  const linhas=g.ordem.filter(p=>!completo||(a[p]&&a[p].at)).map(p=>{
     const reg=a[p];
     if(reg&&reg.at){
-      return `<div class="linha"><span class="ic">✓</span><span><b>${esc(nomeDe(p))}</b> aprovou</span>`+
+      return `<div class="linha"><span class="ic">${g.key==='pub'&&estadoOk(c)==='antigo'?'?':'✓'}</span><span>${g.key==='pub'&&estadoOk(c)==='antigo'?'OK antigo, pode ter sido marcado pela rotina':`<b>${esc(nomeDe(p))}</b> aprovou`}</span>`+
         `<span class="qq">${esc(fmtQuando(reg.at))}</span></div>`;
     }
     const agora=esperando.includes(p);
@@ -2863,7 +2440,8 @@ function renderChecklistEditor(){
 function saveCardModal(acao){
   const title=document.getElementById('fTitle').value.trim();
   if(!title){const t=document.getElementById('fTitle');t.focus();t.style.borderColor='var(--vermelho)';return;}
-  const newStage=+document.getElementById('fStage').value;
+  let newStage=+document.getElementById('fStage').value;
+  if(newStage===S_PROD && document.getElementById('fGravacao').value) newStage=S_AGEND;
   const data={
     title,
     classificacoes:[...draftClassif],
@@ -2895,7 +2473,7 @@ function saveCardModal(acao){
     /* Liberacao vale para um pacote especifico. Mudou titulo, descricao, capa
        ou data depois de alguem liberar, aquela liberacao era sobre outra coisa
        e cai. Voltar para a fila do Breno e um clique. */
-    if(kitAssinatura(c)!==assinAntes) kitCaiu=zeraGatePub(c);
+    if(kitAssinatura(c)!==assinAntes && !okCentral(c)) kitCaiu=zeraGatePub(c);
     // enterStage ja termina em applyDataEntrega. Quando a etapa nao muda, o
     // recalculo precisa acontecer mesmo assim, para que corrigir so uma data
     // propague para o status de prazo.
@@ -3007,7 +2585,7 @@ function importBackup(file){
         const nulo='00000000-0000-0000-0000-000000000000';
         await sb.from('cards').delete().neq('id',nulo);
         await sb.from('ideas').delete().neq('id',nulo);
-        if(data.cards.length) await sb.from('cards').insert(data.cards.map(cardToRow));
+        if(data.cards.length) await sb.from('cards').insert(data.cards.map(c=>cardToRow(c,true)));
         if(data.ideas.length) await sb.from('ideas').insert(data.ideas.map(ideaToRow));
         cards=data.cards;ideas=data.ideas;
         flashSaving();
@@ -3045,7 +2623,7 @@ function mergeBackup(file){
       if(!confirm(aviso)) return;
       reconcileAll(novosCards);
       if(cloud){
-        if(novosCards.length) await sb.from('cards').insert(novosCards.map(cardToRow));
+        if(novosCards.length) await sb.from('cards').insert(novosCards.map(c=>cardToRow(c,true)));
         if(novasIdeas.length) await sb.from('ideas').insert(novasIdeas.map(ideaToRow));
         cards=cards.concat(novosCards);ideas=ideas.concat(novasIdeas);
         flashSaving();
@@ -3613,10 +3191,6 @@ document.addEventListener('click',e=>{
 document.getElementById('btnRecado').addEventListener('click',enviaRecado);
 document.getElementById('fRecado').addEventListener('input',e=>e.target.style.borderColor='');
 
-/* IDENTIDADE */
-document.getElementById('btnEu').addEventListener('click',abrirQuem);
-document.getElementById('qClose').addEventListener('click',fecharQuem);
-document.getElementById('overlayQuem').addEventListener('click',e=>{if(e.target.id==='overlayQuem')fecharQuem()});
 
 /* PEDIDO DE AJUSTE */
 document.getElementById('ajClose').addEventListener('click',fecharAjuste);
@@ -3654,21 +3228,20 @@ document.addEventListener('keydown',e=>{
   /* O visor abre por cima do card. Fechar os dois de uma vez tiraria o Breno
      da conferencia que ele acabou de abrir. */
   if(document.getElementById('overlayVisor').classList.contains('open')){ fechaVisor(); return; }
-  closeCardModal();closeIdeaModal();closeReportModal();fecharQuem();fecharAjuste();
+  if(document.getElementById('overlayDecide').classList.contains('open')){ fechaDecisao(); return; }
+  fechaCapNovo();
+  fechaFicha();closeCardModal();closeIdeaModal();closeReportModal();fecharAjuste();
 });
 
 (async function(){
   initSelects();
   initTips();
-  carregaQuem();
+  ligaSistema();
   await load();
   const changed=runAutomations();
   if(cloud) changed.forEach(syncCard); else if(changed.length) persistLocal();
   render();
   document.getElementById('loading').style.display='none';
-  /* Sem saber quem esta do outro lado, aprovacao nao significa nada. Entao a
-     primeira coisa que o app pergunta, uma vez so por navegador, e isso. */
-  if(!quem) abrirQuem();
   setInterval(()=>{
     const changed2=runAutomations();
     if(changed2.length){
