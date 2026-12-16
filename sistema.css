@@ -136,3 +136,53 @@ body.painel .foot-note,body.painel .alertbar{display:none}
   .modal-body{padding:16px 16px 4px}
   .field input,.field select,.field textarea{font-size:16px}
 }
+
+/* PLANO 2027: Gravações, Planejamento e CAP trimestral */
+.previa-nota select{background:#fff;color:var(--grafite);border:0;border-radius:6px;padding:5px 8px;font-size:12.5px;margin-left:4px}
+.previa-nota label{margin-left:10px;white-space:nowrap}
+body.so-corretor #viewSeg button:not([data-view=grav]):not([data-view=cap]){display:none}
+.cap-bt.forte{background:var(--grafite);border-color:var(--grafite);color:#fff}.cap-bt.ok{background:var(--verde);border-color:var(--verde);color:#fff}
+a.cap-bt{display:inline-flex;align-items:center}
+.pl-bts{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}.pv-link.perigo{color:var(--vermelho)}
+.pl-quem{font-size:13px;color:#6B6661;display:inline-flex;align-items:center;gap:8px}
+.pl-login{max-width:360px;margin:6vh auto 0}.pl-login h2{font-family:var(--serif);font-size:24px;margin-bottom:6px}.pl-login p{font-size:14px;color:#6B6661;line-height:1.5;margin-bottom:16px}
+.pl-erro{color:var(--vermelho);font-size:13px;min-height:20px}.pl-nota{font-size:13.5px;color:#6B6661;line-height:1.45;margin-bottom:14px}
+#plForm fieldset{border:0}#plForm legend{font-size:10.5px;letter-spacing:1.3px;text-transform:uppercase;color:var(--muted);margin-bottom:6px;font-weight:600}
+#plForm .cap-chips label{text-transform:none;letter-spacing:0;margin:0;color:inherit}#plForm .cap-chips input{width:auto;padding:0}
+.pl-espera{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;font-size:13.5px;margin-top:6px}
+.ag{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:6px 0 8px;max-width:1240px}
+.ag section{background:var(--branco);border:1px solid var(--linha);border-radius:10px;padding:10px;min-height:104px;display:flex;flex-direction:column;gap:6px}
+.ag section.hoje{border-color:var(--dourado)}
+.ag h4{font-size:13.5px}.ag h4 span{font-weight:500;color:#6B6661}.ag em{font-style:normal;font-size:12.5px;color:#6B6661}
+.ag-i{background:var(--creme);border-radius:7px;padding:6px 8px;font-size:12.5px;line-height:1.35;overflow-wrap:anywhere}
+.ag button{margin-top:auto;min-height:36px;font-size:12.5px;font-weight:600;color:#85611A;text-align:left}.ag button:hover{text-decoration:underline}
+.pd.vez{border-color:var(--dourado)}.pd-passos{display:flex;gap:3px;margin:2px 0 10px}.pd-passos i{flex:1;height:4px;border-radius:2px;background:var(--bege)}.pd-passos i.x{background:var(--dourado)}
+.pl-abas button{min-height:36px}
+.pl-st{font-size:13px;font-weight:600;border-radius:8px;padding:7px 11px;background:var(--ambar-bg);color:#75500B}.pl-st.ok{background:var(--verde-bg);color:#2C5B3D}.pl-st.nao{background:var(--vermelho-bg);color:#8E2C38}
+.pl-metas{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:10px 0 16px;max-width:1240px}
+.pl-metas>div{background:var(--branco);border:1px solid var(--linha);border-radius:10px;padding:12px 14px}
+.pl-metas span{font-size:12.5px;color:#6B6661}.pl-metas b{display:block;font-size:21px;font-variant-numeric:tabular-nums;margin:2px 0}.pl-metas small{font-size:14px;font-weight:500;color:#6B6661}.pl-metas em{font-style:normal;font-size:12.5px;color:#6B6661}
+.pl-duas{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(250px,1fr);gap:26px;max-width:1240px;align-items:start}
+.pl-duas aside section:first-child .dc-grupo{margin-top:0}
+.pl-doc{background:var(--branco);border:1px solid var(--linha);border-radius:12px;padding:20px 22px;font-size:14.5px;line-height:1.6}
+.pl-doc section+section{border-top:1px solid var(--linha);margin-top:18px;padding-top:16px}.pl-doc h3{font-family:var(--serif);font-size:19px;margin-bottom:8px}
+:is(.pl-doc,.pl-desc) h5{font-size:14.5px;margin:12px 0 4px}:is(.pl-doc,.pl-desc) p{margin-bottom:8px;max-width:72ch}:is(.pl-doc,.pl-desc) ul{padding-left:18px;margin-bottom:8px;max-width:72ch}:is(.pl-doc,.pl-desc) li{margin-bottom:5px}:is(.pl-doc,.pl-desc){overflow-wrap:anywhere}
+.pl-desc{font-size:13.5px;line-height:1.5}.pl-desc p{margin-bottom:6px}
+.pl-lista{list-style:none;font-size:13.5px}.pl-lista li{display:flex;gap:10px;border-top:1px solid var(--linha)}.pl-lista time{flex:0 0 42px;color:#6B6661;padding:8px 0}.pl-lista .pv-link{text-align:left}
+.es-sel{display:inline-block;border-radius:7px;padding:4px 10px;background:var(--ambar-bg);color:#75500B;margin-right:4px}
+.es-sel.es-aprovada,.es-sel.es-feita{background:var(--verde-bg);color:#2C5B3D}.es-sel.es-execucao{background:var(--grafite);color:#fff}.es-sel.es-nao_aprovada{background:var(--vermelho-bg);color:#8E2C38}
+.or-tab{background:var(--branco);border:1px solid var(--linha);border-radius:12px;overflow-x:auto;max-width:1060px}
+.or-tab table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}.or-tab :is(th,td){padding:9px 16px;text-align:right;white-space:nowrap}.or-tab :is(th,td):first-child{text-align:left;white-space:normal}
+.or-tab thead th{font-size:12.5px;color:#6B6661}.or-tab tbody tr{border-top:1px solid var(--creme)}.or-tab tr.cat{border-top:1px solid var(--linha);font-weight:600}.or-tab tfoot{border-top:2px solid var(--grafite);font-weight:700}
+.or-tab small{color:#6B6661}.or-tab .passou{color:var(--vermelho)}.or-tab i{font-style:normal;color:#75500B}.or-tab .pv-link{padding:2px 0;text-align:left}
+.cap-tab.tri{max-width:1240px}
+.cap-tab.tri summary,.cap-tab.tri .cap-cab{grid-template-columns:minmax(150px,1.5fr) 74px repeat(7,minmax(0,1fr));gap:8px}
+.cap-tab.tri .cap-cab span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.cap-n{font-size:13px;color:#6B6661}.cap-n b{font-size:19px;color:var(--grafite)}
+.cm{font-size:13px;color:#6B6661;font-variant-numeric:tabular-nums}.cm.ok,.cap-metas em.ok{color:#2C5B3D;font-weight:600}
+.cap-metas{margin-bottom:8px}.cap-metas li{display:grid;grid-template-columns:260px 1fr;gap:12px}.cap-metas li>span{display:flex;flex-wrap:wrap;gap:3px 18px}.cap-metas em{font-style:normal}
+.cap-det button.cap-bt{color:var(--grafite);text-decoration:none;font-size:13px;padding:0 13px}.cap-pre{font-size:13px}.cap-tab .cap-itens{border:0}.cap-tab.tri .cap-itens summary{display:block;padding:10px 0;font-weight:600;color:#85611A;text-decoration:underline;text-underline-offset:3px}
+:is(.ag,.pl-bts,.pl-abas,.pl-lista,.or-tab,.pl-espera,.cap-topo) :is(button,a):focus-visible{outline:2px solid var(--dourado);outline-offset:2px}
+@media (max-width:980px){.ag{grid-template-columns:repeat(3,minmax(0,1fr))}.pl-duas{grid-template-columns:1fr}
+  .cap-tab.tri .cap-cab{display:none}.cap-tab.tri>details>summary{grid-template-columns:1fr auto}.cap-tab.tri .cm{display:none}}
+@media (max-width:680px){.ag{grid-template-columns:1fr}.ag section{min-height:0}.cap-metas li{grid-template-columns:1fr;gap:2px}.pl-doc{padding:16px}.pl-metas{grid-template-columns:1fr 1fr}.previa-nota label{display:block;margin:6px 0 0}.or-tab :is(th,td){padding:9px 10px}}

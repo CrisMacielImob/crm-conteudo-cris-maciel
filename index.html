@@ -441,6 +441,8 @@
   <div class="seg" id="viewSeg">
     <button data-view="decidir">Para decidir <span class="badge fila zero" id="decidirCount">0</span></button>
     <button data-view="prod">Produções</button>
+    <button data-view="grav">Gravações</button>
+    <button data-view="plano">Planejamento</button>
     <button data-view="cap">CAP</button>
     <button data-view="ideas">Ideias <span class="badge" id="ideaCount">0</span></button>
     <button data-view="cal">Calendário</button>
@@ -464,12 +466,14 @@
   </div>
 </header>
 
-<div class="previa-nota" id="previaNota">Prévia: os cards são os de verdade, mas nada do que você clicar aqui é salvo. Recarregar a página desfaz tudo.</div>
+<div class="previa-nota" id="previaNota">Prévia: os cards são os de verdade, mas nada do que você clicar aqui é salvo. Recarregar a página desfaz tudo. <label>Ver como <select id="previaPapel"><option value="breno">Breno</option><option value="sandra">Sandra</option><option value="filmmaker">Filmmaker</option><option value="corretor">Corretor (Ana Jamile)</option><option value="fora">Quem não entrou</option></select></label></div>
 <div class="alertbar" id="alertbar"></div>
 <div class="schemabar" id="schemabar"></div>
 
 <div class="decidir-view" id="decidirView" style="display:none"></div>
 <div class="prod-view" id="prodView" style="display:none"></div>
+<div class="cap-view" id="gravView" style="display:none"></div>
+<div class="cap-view" id="planoView" style="display:none"></div>
 <div class="cap-view" id="capView" style="display:none"></div>
 <div class="ideas-view" id="ideasView" style="display:none"></div>
 <div class="cal-view" id="calView" style="display:none"></div>
@@ -760,7 +764,7 @@
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="cnTitulo" style="max-width:520px">
     <div class="modal-head"><h2 id="cnTitulo">Adicionar ao CAP</h2><button class="x" id="cnFecha" aria-label="Fechar">&times;</button></div>
     <div class="modal-body">
-      <div class="field row"><div><label for="cnTipo">O que é</label><select id="cnTipo"><option value="post">Post no Instagram</option><option value="avaliacao">Avaliação no Google</option></select></div>
+      <div class="field row"><div><label for="cnTipo">O que é</label><select id="cnTipo"><option value="post">Post no Instagram</option><option value="video">Vídeo no Instagram</option><option value="avaliacao">Avaliação no Google</option></select></div>
         <div><label for="cnData">Data</label><input type="date" id="cnData"></div></div>
       <div class="field"><label>De quem</label><div id="cnChips"></div></div>
       <div class="field" id="cnClienteBox"><label for="cnCliente">Cliente</label><input id="cnCliente"></div>
@@ -771,6 +775,8 @@
     <div class="modal-foot"><button class="btn-ghost" id="cnCancela">Cancelar</button><button class="btn-primary" id="cnSalva">Adicionar</button></div>
   </div>
 </div>
+
+<div class="overlay" id="overlayPlano"><form class="modal" id="plForm" novalidate role="dialog" aria-modal="true" aria-labelledby="plfTitulo" style="max-width:560px"></form></div>
 
 <div class="desfazer" id="desfazer" role="status"><span></span><button>Desfazer</button></div>
 <div class="toast" id="toast"></div>
@@ -792,6 +798,7 @@
 <script src="config.js"></script>
 <script src="sistema.js"></script>
 <script src="cap.js"></script>
+<script src="plano.js"></script>
 <script>
 const DAY=86400000;
 const PRAZO_DIAS=5;
@@ -1529,7 +1536,7 @@ async function load(){
       cards=(cardsRes.data||[]).map(rowToCard);
       ideas=(ideasRes.data||[]).map(rowToIdea);
       if(PREVIA){ cloud=false; await enriquecePrevia(); }   // daqui em diante, nada vai para o banco
-      else subscribeRealtime();
+      else { subscribeRealtime(); await carregaPlano(); }
     }catch(e){
       console.error('não foi possível carregar do Supabase, usando modo local',e);
       cloud=false;
@@ -1729,14 +1736,20 @@ function render(){
   tipReset();
   document.getElementById('decidirView').style.display = view==='decidir'?'block':'none';
   document.getElementById('prodView').style.display = view==='prod'?'flex':'none';
+  if(souCorretor()&&!['grav','cap'].includes(view)) view='grav';
   document.getElementById('capView').style.display = view==='cap'?'block':'none';
-  document.body.classList.toggle('painel',view==='decidir'||view==='prod'||view==='cap');
+  document.getElementById('gravView').style.display = view==='grav'?'block':'none';
+  document.getElementById('planoView').style.display = view==='plano'?'block':'none';
+  document.body.classList.toggle('so-corretor',souCorretor());
+  document.body.classList.toggle('painel',['decidir','prod','cap','grav','plano'].includes(view));
   document.getElementById('ideasView').style.display = view==='ideas'?'block':'none';
   document.getElementById('calView').style.display = view==='cal'?'block':'none';
   document.getElementById('archView').style.display = view==='arch'?'block':'none';
   document.getElementById('toolbarBoard').style.display = view==='prod'?'flex':'none';
   document.getElementById('toolbarIdeas').style.display = view==='ideas'?'flex':'none';
   document.querySelectorAll('#viewSeg button').forEach(b=>b.classList.toggle('active',b.dataset.view===view));
+  const seg=document.getElementById('viewSeg'), at=seg.querySelector('.active');   // no celular a aba aberta pode estar fora da tela
+  if(at&&(at.offsetLeft<seg.scrollLeft||at.offsetLeft+at.offsetWidth>seg.scrollLeft+seg.clientWidth)) seg.scrollLeft=at.offsetLeft-seg.clientWidth/2+at.offsetWidth/2;
   document.getElementById('archCount').textContent=cards.filter(c=>c.archived).length;
   document.getElementById('ideaCount').textContent=ideas.length;
   const nDec=filaDecidir().length, bDec=document.getElementById('decidirCount');
@@ -1746,6 +1759,8 @@ function render(){
   if(view==='decidir') renderDecidir();
   else if(view==='prod'){ renderProducoes(); renderMetas(); }
   else if(view==='cap') renderCap();
+  else if(view==='grav') renderGrav();
+  else if(view==='plano') renderPlano();
   else if(view==='ideas') renderIdeas();
   else if(view==='cal') renderCalendar();
   else renderArchive();
@@ -3229,7 +3244,7 @@ document.addEventListener('keydown',e=>{
      da conferencia que ele acabou de abrir. */
   if(document.getElementById('overlayVisor').classList.contains('open')){ fechaVisor(); return; }
   if(document.getElementById('overlayDecide').classList.contains('open')){ fechaDecisao(); return; }
-  fechaCapNovo();
+  fechaCapNovo();fechaForm();
   fechaFicha();closeCardModal();closeIdeaModal();closeReportModal();fecharAjuste();
 });
 
@@ -3237,6 +3252,7 @@ document.addEventListener('keydown',e=>{
   initSelects();
   initTips();
   ligaSistema();
+  ligaPlano();
   await load();
   const changed=runAutomations();
   if(cloud) changed.forEach(syncCard); else if(changed.length) persistLocal();
