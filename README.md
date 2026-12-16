@@ -1,37 +1,91 @@
 # Central de Conteúdo, Cris Maciel
 
 Ferramenta interna de gestão do pipeline de produção de conteúdo de marketing.
-Um único arquivo HTML (`index.html`), sem build, que fala direto com um banco
-Supabase para Breno e Nicole verem o mesmo quadro em tempo real.
+Arquivos estáticos (`index.html`, `sistema.js`, `cap.js`, `sistema.css`), sem build, que fala direto com um
+banco Supabase.
 
 Sem o Supabase configurado, o app continua funcionando sozinho, salvando só
 no navegador local (útil para testar antes de publicar).
 
+## Para decidir e Produções
+
+**Para decidir** é a fila única do que espera o OK do Breno: post, pauta,
+mensagem para corretor, relatório e gasto acima do teto. Cada item tem Aprovar,
+Pedir ajuste e Recusar, com alguns segundos para desfazer.
+
+**Produções** mostra cada post em uma de cinco fases: Entrada, Em produção,
+Aguardando aprovação, Agendado e Publicado. Post que já está no Metricool sem o
+OK do Breno aparece em Aguardando aprovação, não em Agendado. É também o antigo
+Quadro: busca, filtro, metas e novo conteúdo ficam no topo, e o card muda de fase
+arrastando ou pelo "Mover para" da ficha. Mover para Agendado ou Publicado exige
+o OK.
+
+O OK do Breno vale para o conteúdo que ele viu. Mudar legenda, capa ou mídia
+depois devolve o post para a fila; mudar só a data ou a hora, não.
+
+Aprovar ou recusar aqui não mexe no Metricool. O que o Mac Mini e o Claude
+precisam ler e escrever está em [docs/ROTINAS.md](docs/ROTINAS.md).
+
+Em `localhost` (ou com `?previa` no endereço) a Central lê os cards de verdade e
+não grava nada.
+
+## CAP
+
+As duas linhas do Marketing no CAP, por corretor e por mês: 8 posts de feed com o
+@crismacielimob marcado e 6 avaliações no Google que citem o corretor pelo nome.
+Apelido, avaliação sem nome e collab com marcação vão para Para decidir e só
+contam depois da resposta. O resumo para a Sandra também passa por lá; a Central
+não envia nada. A lista de corretores fica no começo de `cap.js`.
+
+## O material que não é vídeo
+
+Além das quatro classificações de vídeo existe **Outros**: panfleto, foto à
+parte, arte de campanha. Esse trabalho
+sempre existiu e vivia fora do quadro; agora entra como card, com checklist
+próprio (briefing definido, arquivo anexado) e sem meta mensal, porque meta
+mede o que a agenda de gravação precisa produzir e isso aqui nasce de demanda
+avulsa.
+
+## Material anexado
+
+Dentro do **Kit de publicação** o card tem uma área de anexos: imagem, PDF ou
+documento, até 25 MB cada. Imagem e PDF abrem **dentro do site**, na mesma tela
+onde está o botão de liberar, inclusive em **Para decidir**. Aprovar
+material que só existe como link no WhatsApp é aprovar no escuro.
+
+O que não sobe (vídeo grande, pasta do Drive, Canva aberto para edição) entra
+como **anexo por link**: fica registrado no card, só não abre aqui dentro.
+
+Duas regras valem a pena saber:
+
+- Card classificado como **Outros** não fica pronto sem arquivo anexado, e em
+  compensação não pede capa: ali o arquivo *é* a peça.
+- Trocar ou remover o material depois de liberado **derruba a liberação**, pelo
+  mesmo motivo que trocar a capa derruba: o aval era sobre o pacote antigo.
+
+## Conversa sobre o material
+
+Embaixo do kit, cada card tem uma conversa com os pedidos de mudança e os ajustes,
+em ordem. **Pedir ajuste** derruba a aprovação e devolve o card; **pedido de
+mudança** é recado e não trava nada.
+
 ## As duas travas de aprovação
 
-Nada entra em **Gravado** sem a pauta aprovada pelo Breno e pela Nicole, e
-nada entra em **Postado** sem a Nicole montar o kit e o Breno liberar.
+As duas são do Breno, o único que usa a Central. Não há perfis.
 
-**1. Pauta, antes de gravar.** Os dois aprovam, em qualquer ordem. Depois de
-gravado não adianta mais discordar do gancho, por isso a trava fica antes da
-câmera ligar. O prazo dela corre contra a data da gravação.
+**1. Pauta, antes de gravar.** Depois de gravado não adianta mais discordar do
+gancho.
 
-**2. Publicação, antes de postar.** Nesta ordem: a Nicole preenche o kit
-(título, descrição, capa e data), manda; o Breno confere e libera. O prazo
-corre contra a data de publicação. Enquanto faltar qualquer item do kit, o
-card nem chega na fila do Breno.
+**2. Publicação, antes de postar.** Com o kit completo (título, descrição, capa e
+data), o post entregue vai sozinho para Aguardando aprovação.
 
-Em qualquer uma das duas, no lugar de aprovar dá para **pedir ajuste** com um
-texto dizendo o que mudar. Isso zera aquela trava e devolve o card para quem
-precisa refazer, com o pedido visível no card até ser atendido.
-
-Mexer no kit depois de liberado derruba a liberação: ela valia para aquele
-pacote, não para outro.
+Em qualquer uma dá para **pedir ajuste** com um texto dizendo o que mudar. O
+pedido fica visível no card até ser atendido.
 
 ### O que a trava não faz
 
 Ela impede o avanço manual, não a realidade. Se a data de publicação chegar e
-a automação mover o card sozinho, ele vai para Postado do mesmo jeito e fica
+a automação mover o card sozinho, ele vai para Publicado do mesmo jeito e fica
 marcado como **furo**, visível no card, na faixa de alerta e no relatório. O
 quadro não finge que a gravação não aconteceu só porque ninguém clicou em
 aprovar. Registrar o aval depois fecha o furo.
@@ -40,19 +94,10 @@ Card criado já numa etapa adiantada é registro retroativo, não furo: nunca
 existiu o momento de aprovar. O mesmo vale para os cards que já estavam no
 quadro antes das travas existirem.
 
-### Quem é você
-
-Como não existe login, cada navegador escolhe uma vez entre Breno e Nicole, no
-alto da tela. Serve para o quadro saber de quem é cada aprovação e para cada
-um ver a própria fila na aba **Aprovações**. Não é senha: o que faz o registro
-valer é a combinação de cada um aprovar só em nome próprio.
-
 ### Fechar o ciclo
 
-Três dias depois de publicado, o card pede uma leitura de resultado (abaixo,
-dentro ou acima do esperado) e uma linha explicando o porquê. Não muda nada no
-quadro; é o que entra no relatório e o que faz o mês seguinte sair diferente
-deste.
+O card publicado aceita uma leitura de resultado (abaixo, dentro ou acima do
+esperado) e uma linha explicando o porquê. Entra no relatório.
 
 ## Colocar a nuvem no ar
 
@@ -60,7 +105,8 @@ deste.
 
 1. Crie uma conta gratuita em supabase.com e um novo projeto.
 2. No painel do projeto, abra "SQL Editor", cole o conteúdo de
-   `supabase/schema.sql` e rode. Isso cria as tabelas `cards` e `ideas`,
+   `supabase/schema.sql` e rode. Isso cria as tabelas `cards`, `ideas`, `decisoes`,
+   `cap_itens` e `registro`,
    liga o realtime e libera leitura/escrita sem exigir login.
 3. Em "Project Settings" e depois "API", copie a "Project URL" e a chave
    "anon public".
@@ -75,10 +121,16 @@ mesmo quadro em tempo real.
 
 > **Atualizando um banco que já existe:** rode `supabase/schema.sql` inteiro
 > de novo no SQL Editor. Ele é seguro de repetir, não apaga nada, só
-> acrescenta as colunas que faltam. Enquanto as colunas das aprovações não
+> acrescenta o que falta. Enquanto as colunas das aprovações não
 > existirem, o quadro continua funcionando normal e aparece uma faixa no topo
 > avisando; as aprovações ficam bloqueadas nesse período, porque aprovação que
-> não salva é pior do que aprovação nenhuma.
+> não salva é pior do que aprovação nenhuma. O mesmo vale para os anexos.
+>
+> O arquivo também cria o bucket **anexos** no Storage, que é onde os arquivos
+> ficam. Se esse bloco falhar por falta de permissão, nada mais quebra: crie o
+> bucket à mão em *Storage > New bucket*, com o nome `anexos` e a opção
+> **Public** marcada. Sem ele dá para anexar por link, só não dá para subir
+> arquivo, e a faixa no topo avisa.
 
 ### 2. Publicar num link fixo
 
@@ -110,8 +162,12 @@ válvula de escape independente do banco.
 
 - `index.html`: aplicativo completo (interface, regras de negócio, camada
   de sincronização).
+- `sistema.js` e `sistema.css`: Para decidir e Produções.
+- `cap.js`: CAP.
+- `docs/MAC-MINI.md` e `rotinas/central.py`: como o Mac Mini trabalha na Central.
 - `config.js`: credenciais do projeto Supabase.
-- `supabase/schema.sql`: schema das tabelas, realtime e políticas de acesso.
+- `supabase/schema.sql`: schema das tabelas, o bucket dos anexos, realtime e
+  políticas de acesso.
 
 ## Relatório
 
