@@ -12,6 +12,12 @@ andamento. Nao existe comando para dar o OK dele: isso e so clique do Breno.
   central.py decisao-feita ID              executou o que foi decidido
   central.py cap JSON                      post ou avaliacao do CAP
   central.py registrar JSON                linha no Registro
+  central.py ver-plano AAAA-MM             plano do mes, estrategias e gastos
+  central.py plano AAAA-MM JSON            grava secoes do plano do mes
+  central.py ideia JSON                    ideia de marketing, para o Breno avaliar
+
+Os tres ultimos pedem o login do Mac Mini, nas variaveis CENTRAL_EMAIL e
+CENTRAL_SENHA. Nao guarde a senha em arquivo do repositorio, que e publico.
 
 JSON pode ser "-" para ler da entrada padrao. --ensaio mostra e nao grava.
 """
@@ -24,6 +30,8 @@ CAMPOS = {'fase', 'autor', 'creditos', 'previa', 'regras', 'aviso_corretor', 'pu
 CONTEUDO = {'pub_titulo', 'pub_descricao', 'pub_capa', 'previa'}
 FASES = ('entrada', 'producao', 'aguardando', 'agendado', 'publicado')
 ENSAIO = False
+SECOES = ('norte', 'funcionou', 'mercado', 'concorrentes', 'ideias', 'acoes', 'mudancas', 'gravacoes')
+TOKEN = None
 
 
 def para(msg):
@@ -35,12 +43,16 @@ def api(metodo, caminho, corpo=None, prefer='return=representation'):
     cfg = open(os.path.join(AQUI, '..', 'config.js'), encoding='utf-8').read()
     url = re.search(r"SUPABASE_URL\s*=\s*'([^']+)'", cfg).group(1)
     chave = re.search(r"SUPABASE_ANON_KEY\s*=\s*'([^']+)'", cfg).group(1)
-    if ENSAIO and metodo != 'GET':
+    if caminho == 'LOGIN':
+        caminho, metodo, base = 'token?grant_type=password', 'POST', '/auth/v1/'
+    else:
+        base = '/rest/v1/'
+    if ENSAIO and metodo != 'GET' and base == '/rest/v1/':
         print('ENSAIO, nada gravado:', metodo, caminho, json.dumps(corpo, ensure_ascii=False))
         return [corpo]
-    req = urllib.request.Request(url + '/rest/v1/' + caminho, method=metodo,
+    req = urllib.request.Request(url + base + caminho, method=metodo,
         data=None if corpo is None else json.dumps(corpo).encode(),
-        headers={'apikey': chave, 'Authorization': 'Bearer ' + chave,
+        headers={'apikey': chave, 'Authorization': 'Bearer ' + (TOKEN or chave),
                  'Content-Type': 'application/json', 'Prefer': prefer})
     try:
         with urllib.request.urlopen(req, timeout=30) as r:
@@ -199,6 +211,53 @@ def insere(tabela, d, obrig, **fixo):
     print('gravado:', r[0].get('id', ''))
 
 
+def entra():
+    global TOKEN
+    email, senha = os.environ.get('CENTRAL_EMAIL'), os.environ.get('CENTRAL_SENHA')
+    if not email or not senha:
+        para('faltam CENTRAL_EMAIL e CENTRAL_SENHA. Peca ao Breno o login do Mac Mini')
+    TOKEN = api('POST', 'LOGIN', {'email': email, 'password': senha})['access_token']
+
+
+def mes_valido(m):
+    return m if re.fullmatch(r'\d{4}-(0[1-9]|1[0-2])', m) else para('o mes vai assim: 2027-02')
+
+
+def ver_plano(m):
+    entra()
+    print(json.dumps({
+        'plano': api('GET', 'planos?select=*&mes=eq.' + mes_valido(m)),
+        'estrategias': api('GET', 'estrategias?select=*&order=criado_em'),
+        'gastos_ate_o_mes': api('GET', 'orcamento?select=*&order=mes.desc&limit=200&mes=lte.' + m),
+    }, ensure_ascii=False, indent=1))
+
+
+def grava_plano(m, d):
+    """Junta as secoes novas com as que ja existem. Aprovar e so do Breno."""
+    fora = set(d) - {'secoes', 'link', 'status'}
+    secoes = d.get('secoes') or {}
+    ruins = [k for k in secoes if k not in SECOES]
+    if fora or ruins:
+        para('nao conheco: ' + ', '.join(sorted(fora) + ruins) + '. Secoes: ' + ', '.join(SECOES))
+    if d.get('status', 'rascunho') not in ('rascunho', 'pronto'):
+        para('o plano vai como rascunho ou pronto: quem aprova e o Breno')
+    mes_valido(m)
+    entra()
+    atual = api('GET', 'planos?select=*&mes=eq.' + m)
+    if atual and atual[0]['status'] == 'aprovado':
+        para('esse plano o Breno ja aprovou')
+    secoes = dict(atual[0]['secoes'] if atual else {}, **secoes)
+    falta = [k for k in SECOES if not str(secoes.get(k) or '').strip()]
+    if d.get('status') == 'pronto' and falta:
+        para('para ficar pronto falta: ' + ', '.join(falta))
+    corpo = dict(d, secoes=secoes)
+    if atual:
+        api('PATCH', 'planos?mes=eq.' + m, corpo)
+    else:
+        api('POST', 'planos', dict(corpo, mes=m, criado_por='mac-mini'))
+    print('plano de', m, 'gravado.', 'Falta: ' + ', '.join(falta) if falta else 'Completo.')
+
+
 def main():
     global ENSAIO
     args = [a for a in sys.argv[1:] if a != '--ensaio']
@@ -254,6 +313,17 @@ def main():
         insere('cap_itens', d, ('tipo', 'data', 'status'), criado_por='mac-mini')
     elif cmd == 'registrar':
         insere('registro', corpo(0), ('acao',), autor='mac-mini')
+    elif cmd == 'ver-plano':
+        ver_plano(resto[0])
+    elif cmd == 'plano':
+        grava_plano(resto[0], corpo(1))
+    elif cmd == 'ideia':
+        d = corpo(0)
+        fora = set(d) - {'titulo', 'descricao', 'custo_estimado'}
+        if fora:
+            para('ideia so leva titulo, descricao e custo_estimado')
+        entra()
+        insere('estrategias', d, ('titulo', 'descricao'), criado_por='mac-mini')
     else:
         para('comando desconhecido: ' + cmd)
 

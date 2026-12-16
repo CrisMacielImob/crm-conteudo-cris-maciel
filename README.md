@@ -175,3 +175,10 @@ Além dos modelos que já existiam, dois recortes novos: **Esperando aprovação
 com o que está parado numa das travas, e **Passou sem aprovação**, com o que
 andou sem alguém liberar. O resumo em números traz as duas contagens, e cada
 conteúdo sai com a situação da aprovação e a leitura de resultado.
+
+## Gravações, Planejamento e CAP trimestral
+
+Ficam em `plano.js` e `cap.js`, com as tabelas de `supabase/plano-2027.sql`. Ao
+contrário do resto, pedem login: quem entra está na tabela `equipe`, e o banco decide o
+que cada um vê. A ordem para ligar está no começo do SQL. O link para os corretores é o
+endereço da Central com `#gravacoes` no fim.

@@ -46,23 +46,38 @@ e inserir um item novo. Em `'recusado'`, parar.
 
 ## CAP (tabela `cap_itens`)
 
-Toda segunda, registrar o que é novo; no último dia do mês, às 17h, a rodada
-final. Uma linha por post ou por avaliação:
+O CAP é por trimestre. Toda segunda, registrar o que é novo; no último dia do mês,
+às 17h, a rodada final do mês. Uma linha por post ou por avaliação:
+
+- Metas contadas aqui: 8 posts e 1 vídeo por mês, 6 avaliações somadas no
+  trimestre. As outras quatro (vendas, captações, CRM, atualização) a Sandra
+  preenche na tela. Nunca grave em `cap_fichas`.
 
 - `tipo`: `'post'` ou `'avaliacao'`; `data`: dia da publicação, horário de Brasília.
 - `corretores`: o @ do Instagram sem arroba, como em `cap.js`. Avaliação que cita
   dois corretores leva os dois.
+- `video`: `true` quando o post é vídeo ou Reel. Conta como post e como vídeo.
 - `externo_id`: link do post ou código da avaliação, para não contar duas vezes.
 - `texto`, `cliente`, `url`: o que permite conferir depois.
+
+Só conta o que o corretor fez. Material produzido pelo marketing é `'nao_conta'`.
 
 `status` é `'conta'` só no caso claro: post de feed (foto, carrossel, Reel, vídeo)
 com o @crismacielimob **marcado** na publicação, ou avaliação positiva com o nome
 do corretor. Menção na legenda, story e collab sem marcação são `'nao_conta'`.
-Apelido, avaliação sem nome, collab com marcação e Reel em que não deu para ver a
+Avaliação sem nome entra como
+`'pendente'` com `corretores` vazio: o corretor reivindica pela Central. Apelido, collab com marcação e Reel em que não deu para ver a
 marcação são `'pendente'`, com o porquê em `motivo`. Quem já foi resolvido pelo
 Breno não volta a ser escrito pela rotina.
 
+## Plano do mês, estratégias e orçamento
+
+Tabelas `planos`, `estrategias` e `orcamento`, com login. Use `central.py plano`,
+`ideia` e `ver-plano`. O passo a passo está em
+[PLANEJAMENTO-MENSAL.md](PLANEJAMENTO-MENSAL.md). Ideia nasce `'ideia'` e plano vai
+até `'pronto'`: o banco recusa aprovação que não seja do Breno.
+
 ## Limite conhecido
 
-A Central não tem login: a chave pública permite escrever em qualquer campo.
+Cards, ideias, decisões e `cap_itens` não têm login: a chave pública permite escrever em qualquer campo.
 Quem garante a regra acima é a rotina segui-la, não o banco.

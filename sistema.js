@@ -246,7 +246,7 @@ function renderDecidir(){
   const html=i=>i.tipo==='post'?itemPostHtml(i):i.tipo==='pauta'?itemPautaHtml(i):i.tipo==='cap'?itemCapHtml(i.x):itemOutroHtml(i);
   const perto=f.filter(i=>i.t-Date.now()<2*DAY), depois=f.filter(i=>i.t-Date.now()>=2*DAY);
   box.innerHTML=`<div class="dc-topo"><h2>Para você decidir</h2>
-      <p>${f.length?`${f.length} ${f.length===1?'item espera':'itens esperam'} o seu OK, do mais urgente para o mais distante.`:'Nada esperando você.'}</p></div>
+      <p>${f.length?`${f.length} ${f.length===1?'item espera':'itens esperam'} o seu OK, do mais urgente para o mais distante.`:'Nada esperando você.'}</p>${esperandoHtml()}</div>
     ${recusados.length?`<div class="mbox erro"><div class="cab">Recusado, mas ainda no Metricool</div>${recusados.map(c=>
       `<div class="linha"><span><b>${esc(c.title)}</b>, ${esc(quandoTxt(momentoPub(c)))}. Precisa sair de lá.</span>${linkMetricool(c)}</div>`).join('')}</div>`:''}
     ${perto.length?`<h4 class="dc-grupo">Mais urgentes</h4><div class="dc-lista">${perto.map(html).join('')}</div>`:''}
@@ -477,7 +477,7 @@ async function enriquecePrevia(){
     const r=await fetch('previa-dados.json',{cache:'no-store'}); if(!r.ok) return;
     const x=await r.json();
     cards.forEach(c=>{ if(x.cards&&x.cards[c.id]) Object.assign(c,x.cards[c.id]); });
-    decisoes=x.decisoes||[]; capItens=x.cap||[];
+    decisoes=x.decisoes||[]; capItens=x.cap||[]; previaPlano(x.plano);
   }catch(e){ console.warn('prévia sem dados extras',e); }
 }
 

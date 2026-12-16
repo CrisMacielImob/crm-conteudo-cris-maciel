@@ -97,13 +97,21 @@ No título do card, o nome do condomínio pode aparecer (`Nome · Reel (Corretor
 
 ## Rotina 3: CAP
 
-Segunda às 9h, registre avaliações e posts novos. No último dia do mês, às 17h,
-faça a rodada final. São 8 posts e 6 avaliações por corretor. As regras estão em
+O CAP é trimestral. Segunda às 9h, registre avaliações, posts e vídeos novos. No
+último dia do mês, às 17h, faça a rodada final. Você conta três metas por corretor:
+8 posts e 1 vídeo por mês, e 6 avaliações somadas no trimestre. As outras quatro a
+Sandra preenche. Só conta o que o corretor fez por conta própria. As regras estão em
 [ROTINAS.md](ROTINAS.md), e a lista de corretores, no começo de `cap.js`.
 
 Em aberto com o Breno: o acesso às avaliações do Google (o Metricool não devolve
-nenhuma), se collab com marcação conta, e como ler marcação em Reel. Não ligue
-esta rotina sem resolver o acesso ao Google. Na dúvida, `status: pendente`.
+nenhuma), se collab com marcação conta, e como ler marcação em Reel. Na dúvida,
+`status: pendente`.
+
+## Rotina 4: plano do mês
+
+Comece no dia 10 e deixe o plano do mês seguinte pronto até o dia 18, porque o Breno
+aprova até o dia 20. O passo a passo, com o que cada parte precisa ter, está em
+[PLANEJAMENTO-MENSAL.md](PLANEJAMENTO-MENSAL.md).
 
 ## Primeira vez
 
